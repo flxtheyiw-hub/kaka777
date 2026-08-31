@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCI-PLAYGROUND: ห้องทดลองวิทยาศาสตร์</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700;900&family=Special+Elite&display=swap');
+
+:root {
+    /* ☀️ LIGHT MODE */
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --panel2: #e2e8f0;
+    --line: #cbd5e1;
+    --green: #10b981;
+    --green-dim: #059669;
+    --blue: #0284c7;
+    --red: #e11d48;
+    --yellow: #d97706;
+    --text: #0f172a; 
+    --muted: #475569; 
+    --vip-bg: #fef08a;
+    
+    --comic-border: 2px solid #0f172a;
+    --comic-shadow: 4px 4px 0px rgba(15,23,42,0.2);
+    --comic-radius: 12px;
+}
+
+body.dark-mode {
+    /* 🌙 DARK MODE */
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel2: #334155;
+    --line: #475569;
+    --green: #34d399;
+    --green-dim: #059669;
+    --blue: #38bdf8;
+    --red: #fb7185;
+    --yellow: #fcd34d;
+    --text: #ffffff; 
+    --muted: #cbd5e1; 
+    --vip-bg: #422006;
+    
+    --comic-border: 2px solid #000;
+    --comic-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: radial-gradient(circle at top, var(--panel) 0%, transparent 40%),
+                radial-gradient(circle at 20% 80%, var(--bg) 0%, transparent 35%),
+                var(--bg);
+    color: var(--text);
+    font-family: "Kanit", sans-serif;
+    font-weight: 300; 
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.3s, color 0.3s;
+}
+
+h1, h2, h3, h4, .panel-title, b, strong, button { font-weight: 700; }
+
+body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2000; opacity: 0.035;
+    background-image: repeating-linear-gradient(0deg, var(--text) 0px, transparent 1px, transparent 3px); mix-blend-mode: overlay;
+}
+
+button { font-family: inherit; cursor: pointer; transition: 0.2s; }
+button:hover { transform: translateY(-2px); box-shadow: 6px 6px 0px rgba(0,0,0,0.4); }
+button:active { transform: translateY(0); box-shadow: 2px 2px 0px rgba(0,0,0,0.4); }
+button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none !important; transform: none !important; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--panel); }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--green); }
+
+/* ================= HEADER ================= */
+header {
+    height: 72px; background: var(--panel); opacity: 0.98; border-bottom: var(--comic-border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 25px; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: background 0.3s;
+}
+.logo { font-family: "Special Elite", monospace; font-size: 24px; font-weight: 900; color: var(--green); letter-spacing: 2px; display: flex; align-items: center; gap: 8px; }
+.head-right { display: flex; align-items: center; gap: 10px; }
+.timer-box {
+    color: var(--yellow); border: var(--comic-border); background: var(--panel2); padding: 7px 15px; border-radius: 8px;
+    font-family: monospace; font-size: 18px; font-weight: bold; min-width: 80px; text-align: center; display: none; box-shadow: var(--comic-shadow);
+}
+.icon-btn {
+    background: var(--panel); border: var(--comic-border); color: var(--text); width: 40px; height: 40px; border-radius: 8px;
+    font-size: 17px; display: flex; align-items: center; justify-content: center; box-shadow: var(--comic-shadow); transition: 0.3s;
+}
+.icon-btn:hover { background: var(--panel2); }
+.nav-btn {
+    background: var(--panel2); color: var(--text); border: var(--comic-border); padding: 8px 16px; border-radius: 8px; display: none; box-shadow: var(--comic-shadow);
+}
+.nav-btn:hover { background: var(--line); }
+
+/* ================= COMMON SCREENS ================= */
+.screen { display: none; max-width: 1200px; margin: auto; padding: 28px; animation: fadeIn 0.3s ease; width: 100%; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.panel { background: var(--panel); border: var(--comic-border); border-radius: var(--comic-radius); padding: 22px; box-shadow: var(--comic-shadow); transition: background 0.3s; }
+.panel-title { margin-top: 0; color: var(--green); font-weight: 900; letter-spacing: 1px;}
+
+.btn-primary { background: var(--green); color: #000; border: var(--comic-border); border-radius: 8px; padding: 10px 17px; box-shadow: var(--comic-shadow); font-size: 16px;}
+.btn-blue { background: var(--blue); color: #000; border: var(--comic-border); border-radius: 8px; padding: 10px 17px; box-shadow: var(--comic-shadow); font-size: 16px;}
+.btn-danger { background: var(--red); color: #fff; border: var(--comic-border); border-radius: 8px; padding: 10px 17px; box-shadow: var(--comic-shadow); font-size: 16px;}
+.btn-dark { background: var(--panel2); color: var(--text); border: var(--comic-border); border-radius: 8px; padding: 10px 17px; box-shadow: var(--comic-shadow); transition: 0.3s;}
+
+/* ================= MAIN MENU ================= */
+.hero { text-align: center; padding: 40px 10px 30px; }
+.hero h1 { font-family: "Special Elite", monospace; font-size: 52px; font-weight: 900; color: var(--blue); margin: 0; }
+.hero p { color: var(--text); font-size: 18px; font-weight: 400;}
+.main-menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1000px; margin: 0 auto; }
+.game-card {
+    background: linear-gradient(145deg, var(--panel), var(--panel2)); border: var(--comic-border); border-radius: var(--comic-radius);
+    padding: 30px 20px; text-align: center; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    box-shadow: var(--comic-shadow);
+}
+.game-card.disabled { opacity: 0.6; cursor: not-allowed; filter: grayscale(1); box-shadow: none;}
+.game-card h2 { margin: 0; color: var(--text); font-size: 24px; font-weight: 900;}
+.game-card p { color: var(--muted); font-size: 15px; margin: 0; font-weight: 300;}
+.game-icon { font-size: 55px; }
+
+/* ================= GAME 1: PERIODIC TABLE ================= */
+.g1-layout { max-width: 800px; margin: 0 auto; }
+.g1-top-bar { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+.g1-timer-container { flex-grow: 1; height: 22px; background: var(--bg); border: var(--comic-border); border-radius: 10px; padding: 2px; }
+.g1-timer-bar { height: 100%; width: 100%; background: var(--green); border-radius: 6px; transition: width 0.1s linear; }
+.g1-middle { display: flex; justify-content: space-between; align-items: center; margin: 40px 0; }
+.g1-symbol-circle {
+    width: 160px; height: 160px; background: var(--bg); border: 4px solid var(--text); border-radius: 50%;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: var(--comic-shadow);
+}
+.g1-symbol-text { font-size: 60px; font-weight: 900; color: var(--text); line-height: 1; }
+.g1-stage-text { font-size: 14px; color: var(--muted); margin-top: 5px; font-weight: 600;}
+.g1-abilities { display: flex; flex-direction: column; gap: 12px; width: 140px; }
+.g1-ability-btn { background: var(--panel2); border: var(--comic-border); color: var(--text); padding: 10px; border-radius: 8px; font-size: 13px; text-align: left; cursor: pointer; box-shadow: var(--comic-shadow); }
+.g1-ability-btn.used { opacity: 0.3; pointer-events: none; }
+.g1-choices { display: flex; gap: 15px; }
+.g1-choice { flex: 1; height: 60px; background: var(--panel2); border: var(--comic-border); color: var(--text); font-size: 18px; border-radius: 8px; cursor: pointer; box-shadow: var(--comic-shadow); }
+.g1-choice:hover { background: var(--blue); color: #000; }
+.g1-choice.hidden { visibility: hidden; }
+.g1-choice.cooldown { background: var(--red); color: #fff; pointer-events: none; opacity: 0.6; }
+
+/* ================= GAME 2: POTION CRAFTER ================= */
+.g2-queue-area { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; min-height: 180px; }
+.g2-customer-card {
+    background: var(--panel); border: var(--comic-border); border-radius: 12px; padding: 15px; width: 260px; flex-shrink: 0; box-shadow: var(--comic-shadow);
+    display: flex; flex-direction: column; gap: 10px; position: relative; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.g2-customer-card.vip { border: 3px solid var(--yellow); background: var(--vip-bg); box-shadow: 0 0 15px rgba(245, 158, 11, 0.5), var(--comic-shadow); }
+.g2-customer-header { display: flex; align-items: center; gap: 10px; }
+.g2-cust-emoji { font-size: 40px; filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.3)); }
+.g2-cust-order { font-size: 18px; font-weight: 900; color: var(--blue); margin: 0; line-height: 1.2;}
+.g2-cust-hint { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.4;}
+.g2-patience-bg { width: 100%; height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; border: 1px solid var(--text);}
+.g2-patience-bar { height: 100%; width: 100%; background: var(--green); transition: width 1s linear, background-color 0.5s; }
+
+.g2-work-area { display: grid; grid-template-columns: 1fr 350px; gap: 20px; }
+.g2-cauldron-panel {
+    background: var(--panel2); border: var(--comic-border); border-radius: 12px; padding: 30px; box-shadow: inset 0 0 20px rgba(0,0,0,0.1), var(--comic-shadow);
+    text-align: center; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center;
+}
+.g2-cauldron-pot { font-size: 80px; margin-bottom: 10px; filter: drop-shadow(4px 4px 0px rgba(0,0,0,0.4)); transition: 0.3s; }
+.g2-cauldron-contents { display: flex; justify-content: center; gap: 10px; min-height: 60px; margin-bottom: 20px; flex-wrap: wrap;}
+.g2-added-element {
+    width: 50px; height: 50px; background: #fff; color: #000; border: 3px solid #000; border-radius: 50%; display: flex; justify-content: center; align-items: center;
+    font-size: 18px; font-weight: bold; box-shadow: 2px 2px 0px #000; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.g2-cauldron-panel.explode { animation: explodeShake 0.5s; background: var(--red); }
+.g2-cauldron-panel.success { animation: successPulse 0.5s; background: var(--green); }
+
+.g2-shelf-panel { background: var(--panel); border: var(--comic-border); border-radius: 12px; padding: 20px; box-shadow: var(--comic-shadow); }
+.g2-shelf-title { margin-top: 0; color: var(--green); font-weight: 900; text-align: center; border-bottom: 2px dashed var(--line); padding-bottom: 10px;}
+.g2-element-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+
+.g2-element-btn {
+    background: var(--bg); border: var(--comic-border); border-radius: 8px; padding: 10px 5px; text-align: center; cursor: pointer; transition: 0.2s;
+    box-shadow: 3px 3px 0px rgba(0,0,0,0.2); position: relative; 
+}
+.g2-element-btn.hazard { border-color: var(--red); background: rgba(225, 29, 72, 0.1); }
+.g2-element-btn:hover { background: var(--panel2); transform: translateY(-2px); }
+.g2-element-btn:active { transform: translateY(0); box-shadow: 1px 1px 0px rgba(0,0,0,0.2); }
+.g2-el-symbol { font-size: 24px; font-weight: 900; color: var(--text); }
+.g2-el-name { font-size: 11px; color: var(--muted); font-weight: bold; }
+
+.g2-tooltip-text {
+    visibility: hidden; width: 160px; background-color: #0f172a; color: #fff; text-align: center; border-radius: 6px; padding: 8px; position: absolute;
+    z-index: 100; bottom: 110%; left: 50%; margin-left: -80px; opacity: 0; transition: opacity 0.3s;
+    font-size: 12px; font-weight: 400; border: 2px solid var(--blue); box-shadow: 2px 2px 0px #000; pointer-events: none;
+}
+.g2-element-btn:hover .g2-tooltip-text { visibility: visible; opacity: 1; }
+
+.g2-encyc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; max-height: 400px; overflow-y: auto; padding: 10px;}
+.g2-encyc-card { background: var(--panel2); border: var(--comic-border); padding: 15px; border-radius: 8px; text-align: left; display: flex; flex-direction: column; gap: 5px;}
+.g2-encyc-card.locked { opacity: 0.4; filter: grayscale(1); }
+.g2-encyc-icon { font-size: 30px; text-align: center; margin-bottom: 5px; }
+
+.g2-qte-container { width: 100%; height: 40px; background: var(--line); border: var(--comic-border); border-radius: 20px; position: relative; overflow: hidden; margin: 20px 0; }
+.g2-qte-target { position: absolute; height: 100%; width: 20%; left: 40%; background: var(--green); }
+.g2-qte-cursor { position: absolute; height: 110%; width: 6px; top:-5%; background: var(--text); border: 1px solid #000; left: 0; box-shadow: 0 0 10px #fff; }
+
+/* ================= GAME 3 ================= */
+.case-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.case-card { position: relative; min-height: 260px; padding: 22px; background: var(--panel); border: var(--comic-border); border-radius: var(--comic-radius); overflow: hidden; transition: 0.2s; display: flex; flex-direction: column; box-shadow: var(--comic-shadow); }
+.case-card h3 { margin: 15px 0 5px; color: var(--yellow); font-weight: 900; }
+.case-card p { color: var(--text); font-size: 15px; flex-grow: 1; line-height: 1.5; font-weight: 400;}
+
+.game-head { padding: 20px; background: var(--panel); border: var(--comic-border); border-radius: var(--comic-radius); margin-bottom: 18px; display:flex; justify-content:space-between; align-items:center; box-shadow: var(--comic-shadow);}
+.game-head h2 { margin: 0; font-weight: 900;}
+.game-head p { color: var(--text); margin-bottom: 0; font-weight: 400;}
+.nav-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.tab { padding: 12px 18px; border-radius: 8px; background: var(--panel2); color: var(--text); border: var(--comic-border); cursor: pointer; box-shadow: var(--comic-shadow);}
+.tab.active { background: var(--yellow); color: #000; transform: translateY(-2px); }
+.tab-page { display: none; }
+.tab-page.active { display: block; animation: fadeIn 0.3s ease; }
+
+.map-layout { display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
+.floor-map { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.room { min-height: 140px; background: var(--panel2); border: var(--comic-border); border-radius: 12px; padding: 16px; cursor: pointer; position: relative; box-shadow: var(--comic-shadow); text-align: center;}
+.room:hover { background: var(--line); }
+.room.explored { background: var(--green-dim); }
+.room.explored::after { content: "✓"; position: absolute; top: 10px; right: 14px; color: #fff; font-weight: 900; font-size: 20px; }
+.room-icon { font-size: 40px; margin-bottom: 5px;}
+
+.progress-box { background: var(--bg); padding: 20px; border-radius: 12px; border: var(--comic-border); box-shadow: var(--comic-shadow);}
+.progress-bg { height: 14px; background: var(--panel2); border-radius: 20px; border: 2px solid var(--text); overflow: hidden; margin-bottom: 10px;}
+#progress { height: 100%; width: 0; background: var(--green); transition: width 0.4s ease; }
+
+.scene-wrapper { width: 100%; position: relative; border: var(--comic-border); border-radius: 12px; overflow: hidden; box-shadow: var(--comic-shadow); background: #000;}
+.room-scene { 
+    height: 400px; width: 100%; position: relative;
+    background-image: var(--bg-img); background-size: cover; background-position: center;
+    --x: 50%; --y: 50%; cursor: crosshair;
+    -webkit-mask-image: radial-gradient(circle 80px at var(--x) var(--y), black 10%, transparent 100%);
+    mask-image: radial-gradient(circle 80px at var(--x) var(--y), black 10%, transparent 100%);
+}
+.hotspot {
+    position: absolute; width: 45px; height: 45px; border-radius: 50%; 
+    border: 3px solid var(--green); background: rgba(52, 211, 153, 0.3); 
+    box-shadow: 0 0 15px var(--green), inset 0 0 10px var(--green);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px;
+    transition: 0.2s; z-index: 5;
+}
+.hotspot:hover { background: rgba(52, 211, 153, 0.6); transform: scale(1.15); z-index: 11;}
+.hotspot.found { border-color: var(--muted); background: rgba(145,165,182,0.1); box-shadow:none; pointer-events: none; opacity: 0.3;}
+.scene-label { padding: 12px; background: var(--yellow); color: #000; text-align: center; border-top: var(--comic-border);}
+
+.suspect-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+.suspect-card { background: var(--panel2); border: var(--comic-border); padding: 20px; border-radius: 12px; text-align: center; box-shadow: var(--comic-shadow);}
+.suspect-face { width: 90px; height: 90px; border-radius: 50%; background: var(--bg); border: 3px solid var(--text); display: flex; align-items: center; justify-content: center; font-size: 45px; margin: 0 auto 10px; }
+
+.note-section { padding: 20px; margin-bottom: 15px; background: var(--panel2); color: var(--text); border: var(--comic-border); border-left: 8px solid var(--green); border-radius: 8px; box-shadow: var(--comic-shadow); }
+.note-section h3 { margin-top: 0; color: var(--green); }
+.note-section p { font-size: 16px; font-weight: 300; margin-bottom: 0;}
+
+.evidence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; }
+.evidence { background: var(--panel2); color: var(--text); border: var(--comic-border); border-left: 8px solid var(--blue); padding: 16px; border-radius: 10px; box-shadow: var(--comic-shadow);}
+.evidence h3 { margin-top: 0; color: var(--blue); }
+.evidence p { font-weight: 400; font-size: 15px;}
+
+.accuse-box { max-width: 600px; margin: auto; text-align: center; }
+.carousel-container { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 30px 0; }
+.carousel-btn { background: var(--yellow); border: var(--comic-border); color: #000; font-size: 24px; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: var(--comic-shadow);}
+.suspect-display { background: var(--panel2); color: var(--text); border: var(--comic-border); border-radius: 15px; padding: 30px; width: 280px; display: flex; flex-direction: column; align-items: center; box-shadow: var(--comic-shadow); }
+.suspect-display .face { font-size: 80px; margin-bottom: 10px; }
+.suspect-display .name { font-size: 24px; }
+
+/* ================= UNIVERSAL OVERLAYS & MODALS ================= */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+.modal-overlay.show { display: flex; animation: fadeInOverlay 0.2s ease; }
+@keyframes fadeInOverlay { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-box { width: 100%; max-width: 600px; max-height: 90vh; overflow: auto; background: var(--panel); border: var(--comic-border); border-radius: 15px; padding: 25px; box-shadow: var(--comic-shadow); animation: popIn 0.2s ease; text-align: center;}
+@keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+.answer-box { background: var(--panel2); color: var(--text); border: var(--comic-border); padding: 18px; margin-top: 15px; font-size: 17px; font-weight: 400; border-radius: 8px; box-shadow: var(--comic-shadow);}
+
+.puzzle-choices { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.puzzle-choice { background: var(--panel2); color: var(--text); border: var(--comic-border); padding: 12px; font-size: 16px; border-radius: 8px; text-align: left; box-shadow: var(--comic-shadow); cursor: pointer; transition: 0.2s;}
+.puzzle-choice:hover { background: var(--blue); color: #000; transform: translateX(5px); }
+
+/* Settings */
+.setting-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+.setting-row label { font-weight: bold; font-size: 16px; color: var(--text); }
+input[type="range"] { flex: 1; margin-left: 20px; accent-color: var(--green); }
+
+/* Photo Popup */
+.photo-popup { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 3000; justify-content: center; align-items: center; padding: 20px; }
+.photo-popup.show { display: flex; animation: fadeInOverlay 0.2s ease; }
+.polaroid { background: #fff; padding: 15px 15px 35px 15px; border-radius: 4px; box-shadow: 0 10px 25px #000; width: 280px; transform: rotate(-3deg); position: relative; }
+.polaroid-img { height: 220px; background: #cbd5e1; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; border: 1px solid #94a3b8; }
+
+.q-counter { background: var(--red); color: white; border: var(--comic-border); padding: 6px 18px; border-radius: 20px; font-size: 15px; display: inline-block; margin-bottom: 10px; box-shadow: var(--comic-shadow);}
+.q-btn { background: var(--panel2); color: var(--text); border: var(--comic-border); padding: 12px; font-size: 16px; border-radius: 8px; text-align: left; box-shadow: var(--comic-shadow); width: 100%; margin-bottom: 10px;}
+.q-btn:hover:not(:disabled) { background: var(--yellow); color: #000; transform: translateX(5px); }
+
+/* CREDITS POPUP WITH GRADIENT ANIMATION */
+.credit-box {
+    background: linear-gradient(45deg, #ff9a9e, #fecfef, #a1c4fd, #c2e9fb);
+    background-size: 400% 400%;
+    animation: gradient-anim 8s ease infinite;
+    border: var(--comic-border);
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: var(--comic-shadow);
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+}
+@keyframes gradient-anim {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.credit-content {
+    background: rgba(255, 255, 255, 0.85);
+    padding: 20px;
+    border-radius: 10px;
+    border: 2px solid #0f172a;
+    color: #0f172a;
+}
+.dark-mode .credit-content {
+    background: rgba(15, 23, 42, 0.85);
+    border-color: #fff;
+    color: #fff;
+}
+
+@media (max-width: 850px) { .g2-work-area { grid-template-columns: 1fr; } .g2-element-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 500px) { .g2-element-grid { grid-template-columns: repeat(3, 1fr); } .g2-customer-card { width: 220px; } }
+</style>
+</head>
+<body class="light-mode">
+
+<header>
+    <div class="logo"><span style="font-size: 28px;">🧪</span> SCI-PLAYGROUND</div>
+    <div class="head-right">
+        <!-- ปุ่มผู้จัดทำ เพิ่มเข้ามาตามคำขอ -->
+        <button class="icon-btn" style="width: auto; padding: 0 12px; font-weight: bold; font-size: 15px;" onclick="openCredits()" title="คณะผู้จัดทำ">👥 ผู้จัดทำ</button>
+        
+        <button class="icon-btn" onclick="openSettings()" title="ตั้งค่าระบบ">⚙️</button>
+        <button class="nav-btn" id="backMenuBtn" onclick="promptExit()">◀ กลับเมนู</button>
+        <div class="timer-box" id="g3_timer">20:00</div>
+    </div>
+</header>
+
+<audio id="bgmAudio" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ================= MAIN MENU ================= -->
+<section id="screen-menu" class="screen active">
+    <div class="hero">
+        <h1 style="color: var(--blue);">SCIENCE GAMES</h1>
+        <p>เลือกมินิเกมจำลองวิทยาศาสตร์และทดสอบไหวพริบของคุณ</p>
+    </div>
+    <div class="main-menu-grid">
+        <div class="game-card" onclick="openG1Tutorial()">
+            <div class="game-icon">⚡</div>
+            <h2 style="color: var(--green);">1. พิชิตตารางธาตุ</h2>
+            <p>ทายชื่อธาตุจากสัญลักษณ์ ท้าทายความเร็ว</p>
+        </div>
+        <div class="game-card" onclick="openG2Tutorial()">
+            <div class="game-icon">⚗️</div>
+            <h2 style="color: var(--blue);">2. Potion Crafter</h2>
+            <p>โรงงานเล่นแร่แปรธาตุ ผสมสูตรเคมีตามออเดอร์</p>
+        </div>
+        <div class="game-card" onclick="promptStartG3()">
+            <div class="game-icon">🕵️</div>
+            <h2 style="color: var(--yellow);">3. ปริศนางานฉลองมรณะ</h2>
+            <p>เมื่ออัจฉริยะล้มฟุบกลางงานฉลอง เกิดอะไรขึ้นกันแน่?</p>
+        </div>
+    </div>
+</section>
+
+<!-- ================= GAME 1: PERIODIC TABLE ================= -->
+<section id="screen-g1-game" class="screen">
+    <div class="panel g1-layout">
+        <div class="g1-top-bar">
+            <div class="g1-timer-container"><div class="g1-timer-bar" id="g1-timer-bar"></div></div>
+            <button class="btn-danger" onclick="pauseG1Game()">Pause</button>
+        </div>
+        <div class="g1-middle">
+            <div style="width: 140px;"></div>
+            <div class="g1-symbol-circle">
+                <div class="g1-symbol-text" id="g1-element-symbol">H</div>
+                <div class="g1-stage-text" id="g1-stage-text">ข้อ 1/20</div>
+            </div>
+            <div class="g1-abilities">
+                <button class="g1-ability-btn" id="g1-btn-timestop" onclick="useG1TimeStop()">⏱️ หยุดเวลา 3 วิ</button>
+                <button class="g1-ability-btn" id="g1-btn-skip" onclick="useG1Skip()">⏭️ ข้ามด่าน</button>
+                <button class="g1-ability-btn" id="g1-btn-5050" onclick="useG15050()">✂️ ตัด 1 ตัวเลือก</button>
+            </div>
+        </div>
+        <div class="g1-choices">
+            <button class="g1-choice" id="g1-choice-0" onclick="selectG1Choice(0)">ตัวเลือก 1</button>
+            <button class="g1-choice" id="g1-choice-1" onclick="selectG1Choice(1)">ตัวเลือก 2</button>
+            <button class="g1-choice" id="g1-choice-2" onclick="selectG1Choice(2)">ตัวเลือก 3</button>
+        </div>
+    </div>
+</section>
+
+<section id="screen-g1-result" class="screen">
+    <div class="panel g1-layout" style="text-align:center;">
+        <h2 style="color:var(--muted);">ผลการประเมิน</h2>
+        <div id="g1-grade" style="font-size:120px; font-weight:900; margin:10px 0; line-height:1;">A+</div>
+        <div style="font-size:22px; font-weight:bold; margin-bottom:10px;" id="g1-score">ตอบถูก 20 / 20 ข้อ</div>
+        <div id="g1-message" style="font-size:20px; font-weight:bold; margin-bottom:30px;">ยอดเยี่ยมที่สุด! คุณคือผู้เชี่ยวชาญตารางธาตุตัวจริง</div>
+        
+        <div style="display:flex; justify-content:center; gap: 15px; margin-top: 20px;">
+            <button class="btn-dark" style="font-size:18px; padding:10px 0; width:100%;" onclick="goToMenuDirectly()">🏠 กลับเมนูหลัก</button>
+            <button class="btn-primary" style="font-size:18px; padding:10px 0; width:100%;" onclick="startCountdown(() => initG1Game())">🔄 เล่นอีกครั้ง</button>
+        </div>
+    </div>
+</section>
+
+<!-- ================= GAME 2: POTION CRAFTER ================= -->
+<section id="screen-g2-game" class="screen">
+    <div class="game-head">
+        <div>
+            <h2 style="font-size:26px; color: var(--blue);">⚗️ POTION CRAFTER <span class="day-badge" id="g2-day-badge" style="background: var(--blue); color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 14px; border: 2px solid #0f172a; box-shadow: 2px 2px 0px #0f172a; margin-left: 10px; vertical-align: middle;">Day 1</span></h2>
+            <p>ผสมสารเคมีให้ถูกต้องตามออเดอร์ของลูกค้าที่มาต่อคิว!</p>
+        </div>
+        <div style="text-align:right; display: flex; gap: 10px; align-items: center;">
+            <div class="shop-stars" id="g2-shop-stars" style="color: var(--yellow); font-size: 20px; letter-spacing: 2px; text-shadow: 1px 1px 0px #000; transition: 0.3s;">⭐⭐⭐⭐⭐</div>
+            <div class="stat-box score">💰 <span id="g2-score-display">0</span></div>
+            <div class="stat-box time" style="color: var(--red); min-width: 80px; text-align: center;">⏳ <span id="g2-time-display">120</span>s</div>
+            <div class="icon-btn" onclick="g2OpenEncyc()" title="สมุดสะสมสารเคมี">📖</div>
+        </div>
+    </div>
+
+    <div class="game-container" style="max-width: 100%;">
+        <div class="g2-queue-area" id="g2-queue-area"></div>
+        <div class="g2-work-area">
+            <div class="g2-cauldron-panel" id="g2-cauldron-panel">
+                <div class="g2-cauldron-pot" id="g2-cauldron-pot">🍲</div>
+                <div class="g2-cauldron-contents" id="g2-cauldron-contents"></div>
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn btn-danger" style="flex: 1;" onclick="g2ClearCauldron(true)">🗑️ เททิ้ง</button>
+                    <button class="btn btn-blue" style="flex: 1;" onclick="g2MixPotion()">✨ ผสมสาร!</button>
+                </div>
+            </div>
+            <div class="g2-shelf-panel">
+                <h3 class="g2-shelf-title">ชั้นวางธาตุเคมี</h3>
+                <div class="g2-element-grid" id="g2-element-grid"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= GAME 3: DETECTIVE ================= -->
+<section id="screen-g3-game" class="screen">
+    <div class="game-head">
+        <div>
+            <h2 id="caseTitle" style="color:var(--yellow); font-size:26px;"></h2>
+            <p id="caseDescription"></p>
+        </div>
+        <div style="text-align:right;">
+            <div id="q-counter" class="q-counter">เหลือโอกาสถาม: 3 ครั้ง</div>
+        </div>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab active" onclick="openTab('notes',this)">📝 บันทึกคดี</button>
+        <button class="tab" onclick="openTab('map',this)">🗺 สำรวจสถานที่</button>
+        <button class="tab" onclick="openTab('evidence',this)">🔍 หลักฐาน <span class="count" id="evidenceTabCount">0</span></button>
+        <button class="tab" onclick="openTab('suspects',this)">👥 สอบปากคำ</button>
+        <button class="tab" style="color:var(--red); border-color:var(--red);" onclick="openTab('accuse',this)">⚖️ สรุปคดี</button>
+    </div>
+
+    <div id="notes" class="tab-page active">
+        <div class="panel">
+            <h2 class="panel-title">📝 บันทึกคดีและเบาะแส</h2>
+            <p style="color:var(--yellow); font-weight:bold;">อ่านบันทึกนี้ให้ดีเพื่อหาจุดเชื่อมโยงทางวิทยาศาสตร์และจับเท็จ!</p>
+            <div class="note-document" id="noteDocument"></div>
+        </div>
+    </div>
+
+    <div id="map" class="tab-page">
+        <div class="panel">
+            <h2 class="panel-title">แผนผังสถานที่เกิดเหตุ</h2>
+            <p style="color:var(--text);"><i>คลิกเข้าห้องเพื่อใช้ส่องไฟฉายหาเบาะแส ต้องตอบคำถามวิทยาศาสตร์เพื่อปลดล็อกห้อง</i></p>
+            <div class="map-layout">
+                <div class="floor-map" id="roomMap"></div>
+                <div class="progress-box">
+                    <h3 style="margin-top:0; color:var(--text);">ความคืบหน้า</h3>
+                    <div class="progress-bg"><div id="progress"></div></div>
+                    <p id="progressText" style="font-weight:bold;"></p>
+                    <p id="evidenceCount" style="color:var(--green); font-weight:bold;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="evidence" class="tab-page">
+        <div class="panel">
+            <h2 class="panel-title">🔍 หลักฐานทั้งหมด</h2>
+            <p style="color:var(--text);">หลักฐานและเบาะแสที่รวบรวมได้จากสถานที่เกิดเหตุ</p>
+            <div class="evidence-grid" id="evidenceGrid"></div>
+        </div>
+    </div>
+
+    <div id="suspects" class="tab-page">
+        <div class="panel">
+            <h2 class="panel-title">👥 สอบปากคำผู้ต้องสงสัย</h2>
+            <p style="color:var(--text); font-weight:bold;">คำเตือน: คุณมีสิทธิ์ถามคำถามรวมทั้งหมดแค่ <b style="color:var(--red);">3 ครั้ง</b> ต่อคดีเท่านั้น ระวังโดนหลอกนะ!</p>
+            <div class="suspect-grid" id="suspectGrid"></div>
+        </div>
+    </div>
+
+    <div id="accuse" class="tab-page">
+        <div class="panel accuse-box">
+            <h2 class="panel-title" style="font-size:32px;">⚖️ สรุปคดี</h2>
+            <p style="color:var(--text); margin-bottom: 30px; font-weight:bold;">วิเคราะห์จากหลักฐานและคำให้การ แล้วฟันธงคนร้าย!</p>
+            
+            <div class="carousel-container">
+                <button class="carousel-btn" onclick="prevSuspect()">◀</button>
+                <div class="suspect-display" id="suspect-carousel-card">
+                    <div class="face" id="c-face">👨</div>
+                    <div class="name" id="c-name">ชื่อ</div>
+                    <div class="role" id="c-role">บทบาท</div>
+                </div>
+                <button class="carousel-btn" onclick="nextSuspect()">▶</button>
+            </div>
+
+            <button class="btn-danger" style="width: 100%; font-size:20px; padding: 15px;" onclick="accuse()">⚠️ ฟันธง! คนนี้แหละคนร้าย</button>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= UNIVERSAL OVERLAYS & MODALS ================= -->
+<!-- 🌟 เพิ่ม POP-UP ผู้จัดทำตรงนี้ -->
+<div class="modal-overlay" id="modal-credits">
+    <div class="credit-box">
+        <h2 style="margin-top:0; font-size: 32px; color: #e11d48; text-shadow: 2px 2px 0px #fff;">คณะผู้จัดทำ</h2>
+        <div class="credit-content">
+            <h3 style="margin-top:0; font-size: 22px; color: var(--blue);">โรงเรียนศรีวิไลวิทยา</h3>
+            <ul style="text-align: left; font-size: 16px; line-height: 2; list-style: none; padding: 0; font-weight: bold;">
+                <li>1. นายฉัฐวัฒน์ กาก้า</li>
+               
+            </ul>
+        </div>
+        <button class="btn-dark" style="width: 100%; margin-top: 20px; font-size: 18px;" onclick="closeModalAlert('modal-credits')">ปิดหน้าต่าง</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-alert">
+    <div class="modal-box">
+        <h2 id="alertTitle" style="color:var(--green); margin-top:0;"></h2>
+        <div id="alertContent"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-settings">
+    <div class="modal-box" style="max-width: 450px;">
+        <h2 style="color:var(--green); text-align:center; margin-top:0;">⚙️ ตั้งค่าระบบ</h2>
+        <div class="setting-row" style="margin-top: 20px;">
+            <label>🎵 BGM</label>
+            <input type="range" id="bgm-vol" min="0" max="1" step="0.05" value="0.15" onchange="updateVolumeSettings()">
+        </div>
+        <div class="setting-row">
+            <label>🔊 VFX Sound</label>
+            <input type="range" id="vfx-vol" min="0" max="1" step="0.1" value="0.5" onchange="updateVolumeSettings()">
+        </div>
+        <div style="margin-top: 30px;">
+            <label style="font-weight:bold; font-size:16px; display:block; margin-bottom:10px;">🌓 เลือกธีม (Theme)</label>
+            <div style="display:flex; gap:10px;">
+                <button class="btn-dark" style="flex:1; background:#0f172a; color:#fff;" onclick="setTheme('dark')">🌙 Dark Mode</button>
+                <button class="btn-dark" style="flex:1; background:#f8fafc; color:#0f172a;" onclick="setTheme('light')">☀️ Light Mode</button>
+            </div>
+        </div>
+        <button class="btn-danger" style="width:100%; margin-top:30px;" onclick="closeSettings()">ปิดหน้าต่าง</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-confirm">
+    <div class="modal-box" style="max-width: 400px; text-align:center;">
+        <h2 style="color:var(--red); margin-top:0;">⚠️ ยืนยันการออก</h2>
+        <p style="color:var(--text); font-size:16px;">คุณต้องการออกจากเกมและกลับสู่เมนูหลักหรือไม่? (ความคืบหน้าจะหายไป)</p>
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn-dark" style="flex:1;" onclick="closeModalAlert('modal-confirm')">No</button>
+            <button class="btn-danger" style="flex:1;" onclick="confirmExit()">Yes</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="countdown-overlay" style="font-size: 120px; font-weight: 900; color: var(--yellow); text-shadow: 4px 4px 0px #000; z-index: 3000;">
+    <span id="countdown-text">3</span>
+</div>
+
+<div class="photo-popup" id="modal-photo">
+    <div class="polaroid">
+        <div class="polaroid-img">
+            <div style="font-size: 100px; position:relative; z-index:2;">👦</div>
+            <div style="font-size: 60px; position:absolute; top: 90px; right: 40px; z-index:3; transform: rotate(15deg);">🥇</div>
+            <div style="font-size: 40px; position:absolute; top: 120px; right: 20px; z-index:1;">🖐️</div>
+        </div>
+        <p style="color:#000; font-family:'Kanit'; font-weight:900; margin:15px 0 0; text-align:center; font-size:20px;">16:55 น.</p>
+    </div>
+    <button class="btn-danger" style="position:absolute; top:20px; right:20px;" onclick="document.getElementById('modal-photo').classList.remove('show'); playClick();">ปิดรูปภาพ</button>
+</div>
+
+<!-- ================= G1 OVERLAYS ================= -->
+<div class="modal-overlay" id="g1-tutorial-overlay">
+    <div class="modal-box" style="max-width: 600px;">
+        <h2 style="color:var(--green); text-align:center;">📖 วิธีเล่น: พิชิตตารางธาตุ</h2>
+        <ul style="line-height: 1.8; font-size:16px; text-align: left;">
+            <li><b>โจทย์:</b> สัญลักษณ์ธาตุจะปรากฏตรงกลาง (สุ่ม 20 ข้อ)</li>
+            <li><b>เวลา:</b> เริ่มต้น 20 วิ ลดลง 1 วิ ทุกๆ 2 ด่าน</li>
+            <li>⚠️ <b>ตอบผิด:</b> <b>เวลาลดลงครึ่งหนึ่งทันที</b> และติดคูลดาวน์ 2 วินาที</li>
+            <li><b>ตัวช่วย:</b> หยุดเวลา, ข้ามข้อ, ตัดช้อยส์ (ใช้ได้ข้อละ 1 ครั้ง)</li>
+        </ul>
+        <div style="display:flex; justify-content:center; gap: 15px; margin-top: 20px;">
+            <button class="btn-dark" style="font-size:18px; padding:10px 0; width:100%;" onclick="closeModalAlert('g1-tutorial-overlay')">ปิดหน้าต่าง</button>
+            <button class="btn-primary" style="font-size:18px; padding:10px 0; width:100%;" onclick="closeModalAlert('g1-tutorial-overlay'); startCountdown(() => initG1Game())">Ready!</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-g1-pause">
+    <div class="modal-box" style="background: var(--bg); box-shadow: none; border:none; text-align:center;">
+        <h1 style="color:var(--green); margin-top:0;">⏸️ PAUSED</h1>
+        <button class="btn-primary" style="width:200px; margin-top:20px; font-size:20px;" onclick="resumeG1Game()">▶ เล่นต่อ</button>
+    </div>
+</div>
+
+<!-- ================= G2 OVERLAYS ================= -->
+<div class="modal-overlay" id="g2-tutorial-overlay">
+    <div class="modal-box" style="max-width: 600px;">
+        <h2 style="color: var(--blue);">🔬 โรงงานเล่นแร่แปรธาตุ</h2>
+        <div style="text-align: left; background: var(--panel2); padding: 15px; border-radius: 8px; border: var(--comic-border); margin-bottom: 20px;">
+            <p style="margin-top:0; color:var(--text);"><b>เป้าหมาย:</b> ผสมสารเคมีให้ถูกต้องตามออเดอร์ของลูกค้าที่มาต่อคิว!</p>
+            <p style="margin-bottom:0; color:var(--text); font-size:14px; line-height:1.6;">
+                🕒 <b>ระบบคิว & ดาว:</b> ทำไม่ทันลูกค้าโกรธ! หากผสมมั่วลูกค้าจะหนีพร้อมหักดาว<br>
+                📆 <b>ระบบ 1 วัน:</b> เล่นทีละ 1 วัน วันใหม่จะปลดล็อกธาตุและสูตรยากขึ้น<br>
+                🔀 <b>สลับของ:</b> ผสมเสร็จ 1 ครั้ง ขวดจะสลับตำแหน่งกัน<br>
+                👑 <b>ลูกค้า VIP (ขอบทอง):</b> สั่งสูตรยาก แต่ฟื้นฟูดาวร้าน 1 ดวง + โบนัส!<br>
+                ☢️ <b>ขวดอันตราย:</b> ระวังขวด ☢️ สารกัมมันตรังสี! เผลอกดใส่หม้อ หม้อจะระเบิด!<br>
+                🎮 <b>คนน้ำยา:</b> อาจมีสุ่มมินิเกมคนน้ำยาขึ้นมา กดให้ตรงเส้นเขียวรับคะแนนพิเศษ<br>
+                📖 <b>คำใบ้:</b> ชี้เมาส์ที่ขวดเพื่อดูคุณสมบัติ หรือเปิดสมุดความรู้
+            </p>
+        </div>
+        <div style="display:flex; justify-content:center; gap: 15px; margin-top: 20px;">
+            <button class="btn-dark" style="font-size: 18px; padding: 10px 0; width: 100%;" onclick="closeModalAlert('g2-tutorial-overlay')">ปิดหน้าต่าง</button>
+            <button class="btn-primary" style="font-size: 18px; padding: 10px 0; width: 100%;" onclick="startG2Game()">เริ่มเปิดร้าน!</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="g2-qte-overlay">
+    <div class="modal-box" style="max-width: 450px;">
+        <h2 style="color: var(--yellow);">🥄 คนน้ำยาให้เข้ากัน!</h2>
+        <p style="color: var(--muted);">กดปุ่ม "คนน้ำยา" ตอนเส้นอยู่ตรงสีเขียวเพื่อรับโบนัสพิเศษ!</p>
+        <div class="g2-qte-container">
+            <div class="g2-qte-target"></div>
+            <div class="g2-qte-cursor" id="g2-qte-cursor"></div>
+        </div>
+        <button class="btn-primary" style="width: 100%; font-size: 24px;" onclick="g2HitQTE()">🔥 คนน้ำยา! 🔥</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="g2-end-day-overlay">
+    <div class="modal-box">
+        <h2 style="color: var(--green);">🌅 จบวันทำงาน!</h2>
+        <p>คุณรอดพ้นมาได้! ยอดขายรวมตอนนี้: <b style="font-size:24px; color:var(--yellow);" id="g2-day-score">0</b> 💰</p>
+        <div style="background: var(--panel2); padding: 15px; border-radius: 8px; border: var(--comic-border); margin-bottom: 20px; text-align:left;">
+            <b style="color:var(--blue);">เตรียมตัวสำหรับวันพรุ่งนี้:</b>
+            <ul style="margin:5px 0 0; font-size:14px;">
+                <li>จะมีการปลดล็อกธาตุเคมีและสูตรใหม่ๆ</li>
+                <li>ระวังลูกค้า VIP และขวดกัมมันตรังสีที่จะโผล่มาป่วน!</li>
+            </ul>
+        </div>
+        <button class="btn-primary" style="width: 100%;" onclick="g2NextDay()">เริ่มงานวันต่อไป!</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="g2-unlock-overlay">
+    <div class="modal-box">
+        <h2 style="color: var(--yellow);">✨ ปลดล็อกสูตรใหม่ลงสมุด!</h2>
+        <div style="font-size: 60px; margin: 10px 0;" id="g2-unlock-icon">🧪</div>
+        <h3 id="g2-unlock-name" style="color: var(--blue); font-size: 24px; margin: 0;">ชื่อสาร</h3>
+        <p id="g2-unlock-formula" style="font-weight: bold; color: var(--red);"></p>
+        <div style="background: var(--panel2); padding: 15px; border-radius: 8px; border: var(--comic-border); margin-bottom: 20px; text-align:left;">
+            <b>💡 รู้หรือไม่:</b> <span id="g2-unlock-fact"></span>
+        </div>
+        <button class="btn-primary" style="width: 100%;" onclick="g2CloseUnlockModal()">ทำออเดอร์ต่อไป!</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="g2-encyc-overlay">
+    <div class="modal-box" style="max-width: 800px;">
+        <h2 style="color: var(--green); margin-bottom: 10px;">📖 สมุดสะสมสารเคมี</h2>
+        <p style="color: var(--muted); margin-bottom: 15px;">ปลดล็อกสูตรเคมีและเรียนรู้ Fact วิทยาศาสตร์</p>
+        <div class="g2-encyc-grid" id="g2-encyc-grid"></div>
+        <button class="btn-danger" style="margin-top: 20px; width: 100%;" onclick="g2CloseEncyc()">ปิดสมุด</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="g2-gameover-overlay">
+    <div class="modal-box">
+        <h2 style="color: var(--red);">💥 ร้านถูกสั่งปิด!</h2>
+        <p>ดาวของร้านลดลงเหลือ 0 เพราะลูกค้าหนีหรือโดนไล่ออก</p>
+        <p>รอดมาได้ถึง Day <b id="g2-final-day">1</b> <br>ยอดเงินทั้งหมด: <br><b style="font-size:40px; color:var(--green);" id="g2-final-score">0</b> 💰</p>
+        <div style="display:flex; justify-content:center; gap: 15px; margin-top: 20px;">
+            <button class="btn-dark" style="font-size: 18px; padding: 10px 0; width: 100%;" onclick="closeModalAlert('g2-gameover-overlay'); goToMenuDirectly();">กลับเมนู</button>
+            <button class="btn-primary" style="font-size: 18px; padding: 10px 0; width: 100%;" onclick="g2StartGameBtn()">เริ่มเกมใหม่</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ================= AUDIO & SETTINGS ================= */
+let audioCtx = null; 
+let vfxVol = 0.5;
+let bgmStarted = false;
+const bgmPlayer = document.getElementById("bgmAudio");
+bgmPlayer.volume = 0.15; 
+
+// Auto play BGM on first interaction across the entire document
+document.body.addEventListener('click', function initAudio() {
+    if (!bgmStarted && bgmPlayer.volume > 0) {
+        bgmPlayer.play().catch(()=>{});
+        bgmStarted = true;
+    }
+    document.body.removeEventListener('click', initAudio);
+}, { once: true });
+document.body.addEventListener('touchstart', function initAudioTouch() {
+    if (!bgmStarted && bgmPlayer.volume > 0) {
+        bgmPlayer.play().catch(()=>{});
+        bgmStarted = true;
+    }
+    document.body.removeEventListener('touchstart', initAudioTouch);
+}, { once: true });
+
+function ensureAudio() { if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; } } return audioCtx; }
+function tone(freq, duration, type, startDelay, gainValue) {
+    if (vfxVol === 0) return; const ctx = ensureAudio(); if (!ctx) return;
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = type || "sine"; osc.frequency.value = freq;
+    const t0 = ctx.currentTime + (startDelay || 0);
+    gain.gain.setValueAtTime((gainValue || 0.05) * (vfxVol * 2), t0); 
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain); gain.connect(ctx.destination); osc.start(t0); osc.stop(t0 + duration);
+}
+function playClick() { tone(520, .08, "triangle", 0, .04); }
+function playFound() { tone(660, .12, "sine", 0, .05); tone(880, .14, "sine", .08, .05); }
+function playSuccess() { tone(523, .15, "sine", 0, .06); tone(659, .15, "sine", .12, .06); tone(784, .25, "sine", .24, .06); }
+function playFail() { tone(220, .25, "sawtooth", 0, .05); tone(160, .35, "sawtooth", .15, .05); }
+function playAdd() { tone(800, .05, "sine", 0, .03); tone(1200, .05, "sine", 0.05, .03); }
+function playTrash() { tone(200, .15, "sawtooth", 0, .05); }
+function playG2Success() { tone(523, .15, "sine", 0, .06); tone(659, .15, "sine", .12, .06); tone(784, .25, "sine", .24, .06); tone(1046, .4, "sine", .36, .06); }
+function playExplode() { tone(100, .4, "sawtooth", 0, .1); tone(50, .4, "square", 0.1, .1); }
+function playAngry() { tone(250, .2, "sawtooth", 0, .08); tone(200, .3, "sawtooth", 0.2, .08); }
+
+function openSettings() { playClick(); document.getElementById("modal-settings").classList.add("show"); }
+function closeSettings() { playClick(); document.getElementById("modal-settings").classList.remove("show"); }
+function updateVolumeSettings() {
+    vfxVol = parseFloat(document.getElementById("vfx-vol").value);
+    bgmPlayer.volume = parseFloat(document.getElementById("bgm-vol").value);
+    if (!bgmStarted && bgmPlayer.volume > 0) { bgmPlayer.play().catch(e=>{}); bgmStarted = true; }
+}
+function setTheme(mode) { playClick(); document.body.className = mode === 'light' ? 'light-mode' : 'dark-mode'; }
+
+/* ================= CREDIT POPUP (ผู้จัดทำ) ================= */
+function openCredits() {
+    playClick();
+    document.getElementById("modal-credits").classList.add("show");
+}
+
+/* ================= NAVIGATION ================= */
+function switchScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const backBtn = document.getElementById('backMenuBtn'); 
+    const timerBox = document.getElementById('g3_timer');
+    if (id === 'screen-menu') { backBtn.style.display = 'none'; timerBox.style.display = 'none'; } 
+    else { 
+        backBtn.style.display = 'block'; 
+        if(id === 'screen-g3-game') timerBox.style.display = 'block'; 
+        else timerBox.style.display = 'none'; 
+    }
+}
+
+function promptExit() { playClick(); document.getElementById("modal-confirm").classList.add("show"); }
+function confirmExit() { playClick(); document.getElementById("modal-confirm").classList.remove("show"); goToMenuDirectly(); }
+
+function goToMenuDirectly() {
+    playClick();
+    clearInterval(g1_timerInterval); 
+    clearInterval(g3_timerInterval); 
+    clearInterval(g2_gameLoopInterval); 
+    clearInterval(g2_spawnInterval);
+    document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('show'));
+    switchScreen('screen-menu'); 
+}
+
+function closeModalAlert(id) {
+    if(id) {
+        document.getElementById(id).classList.remove('show');
+    } else {
+        document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('show'));
+    }
+    playClick();
+}
+
+function startCountdown(callback) {
+    document.getElementById('countdown-overlay').classList.add('show');
+    let count = 3; document.getElementById('countdown-text').innerText = count; playClick();
+    const cd = setInterval(() => { 
+        count--; 
+        if (count > 0) { 
+            document.getElementById('countdown-text').innerText = count; playClick(); 
+        } else { 
+            clearInterval(cd); 
+            document.getElementById('countdown-overlay').classList.remove('show');
+            if (callback) callback(); 
+        } 
+    }, 1000);
+}
+
+function getShuffledPuzzle(puzzleArray) {
+    let p = puzzleArray[Math.floor(Math.random() * puzzleArray.length)];
+    let choices = p.choices.map((text, i) => ({ text, isCorrect: i === p.ans }));
+    choices.sort(() => Math.random() - 0.5); 
+    return { q: p.q, choices: choices.map(c => c.text), ans: choices.findIndex(c => c.isCorrect) };
+}
+
+/* ================= GAME 1: PERIODIC TABLE ================= */
+const g1Database = [{symbol:"H",correct:"Hydrogen",choices:["Hydrogen","Helium","Hydrargyrum"]},{symbol:"He",correct:"Helium",choices:["Helium","Hydrogen","Hafnium"]},{symbol:"Li",correct:"Lithium",choices:["Lithium","Lutetium","Lead"]},{symbol:"Be",correct:"Beryllium",choices:["Beryllium","Boron","Barium"]},{symbol:"B",correct:"Boron",choices:["Boron","Beryllium","Bromine"]},{symbol:"C",correct:"Carbon",choices:["Carbon","Calcium","Cadmium"]},{symbol:"N",correct:"Nitrogen",choices:["Nitrogen","Neon","Nickel"]},{symbol:"O",correct:"Oxygen",choices:["Oxygen","Osmium","Oganesson"]},{symbol:"F",correct:"Fluorine",choices:["Fluorine","Francium","Fermium"]},{symbol:"Ne",correct:"Neon",choices:["Neon","Nitrogen","Neodymium"]},{symbol:"Na",correct:"Sodium (Natrium)",choices:["Sodium (Natrium)","Nitrogen","Nickel"]},{symbol:"Mg",correct:"Magnesium",choices:["Magnesium","Manganese","Mercury"]},{symbol:"Al",correct:"Aluminium",choices:["Aluminium","Americium","Antimony"]},{symbol:"Si",correct:"Silicon",choices:["Silicon","Silver","Scandium"]},{symbol:"P",correct:"Phosphorus",choices:["Phosphorus","Potassium","Platinum"]},{symbol:"S",correct:"Sulfur",choices:["Sulfur","Silicon","Selenium"]},{symbol:"Cl",correct:"Chlorine",choices:["Chlorine","Calcium","Carbon"]},{symbol:"Ar",correct:"Argon",choices:["Argon","Arsenic","Aluminium"]},{symbol:"K",correct:"Potassium (Kalium)",choices:["Potassium (Kalium)","Krypton","Phosphorus"]},{symbol:"Ca",correct:"Calcium",choices:["Calcium","Carbon","Cadmium"]},{symbol:"Fe",correct:"Iron (Ferrum)",choices:["Iron (Ferrum)","Fluorine","Francium"]},{symbol:"Cu",correct:"Copper (Cuprum)",choices:["Copper (Cuprum)","Cobalt","Curium"]},{symbol:"Zn",correct:"Zinc",choices:["Zinc","Zirconium","Xenon"]},{symbol:"Ag",correct:"Silver (Argentum)",choices:["Silver (Argentum)","Gold (Aurum)","Argon"]},{symbol:"Au",correct:"Gold (Aurum)",choices:["Gold (Aurum)","Silver (Argentum)","Aluminium"]}];
+let g1_queue = []; let g1_index = 0; let g1_correct = 0; let g1_timeLeft = 20; let g1_maxTime = 20; let g1_timerInterval = null; let g1_paused = false, g1_timeStopped = false, g1_cooldown = false; let g1_usedTimeStop = false, g1_usedSkip = false, g1_used5050 = false;
+
+function openG1Tutorial() { playClick(); document.getElementById("g1-tutorial-overlay").classList.add("show"); }
+function initG1Game() { switchScreen('screen-g1-game'); g1_queue = [...g1Database].sort(() => Math.random() - 0.5).slice(0, 20); g1_index = 0; g1_correct = 0; g1_cooldown = false; g1_paused = false; g1_timeStopped = false; g1_usedTimeStop = false; g1_usedSkip = false; g1_used5050 = false; document.getElementById('g1-btn-timestop').classList.remove('used'); document.getElementById('g1-btn-skip').classList.remove('used'); document.getElementById('g1-btn-5050').classList.remove('used'); loadG1Stage(); startG1Timer(); }
+function loadG1Stage() { if (g1_index >= 20 || g1_queue.length === 0) { endG1Game(); return; } const q = g1_queue[0]; g1_maxTime = Math.max(5, 20 - Math.floor(g1_index / 2)); g1_timeLeft = g1_maxTime; document.getElementById('g1-element-symbol').innerText = q.symbol; document.getElementById('g1-stage-text').innerText = `ข้อ ${g1_index + 1}/20`; const choices = [...q.choices].sort(() => Math.random() - 0.5); for (let i = 0; i < 3; i++) { const btn = document.getElementById(`g1-choice-${i}`); btn.innerText = choices[i]; btn.classList.remove('hidden', 'cooldown'); } }
+function startG1Timer() { clearInterval(g1_timerInterval); g1_timerInterval = setInterval(() => { if (!g1_paused && !g1_timeStopped) { g1_timeLeft -= 0.1; if (g1_timeLeft <= 0) { g1_timeLeft = 0; clearInterval(g1_timerInterval); playFail(); endG1Game(); } document.getElementById('g1-timer-bar').style.width = Math.max(0, (g1_timeLeft / g1_maxTime) * 100) + '%'; } }, 100); }
+function selectG1Choice(idx) { if (g1_cooldown) return; const text = document.getElementById(`g1-choice-${idx}`).innerText; if (text === g1_queue[0].correct) { playSuccess(); g1_correct++; g1_index++; g1_queue.shift(); loadG1Stage(); } else { playFail(); g1_timeLeft /= 2; g1_cooldown = true; for (let i = 0; i < 3; i++) document.getElementById(`g1-choice-${i}`).classList.add('cooldown'); setTimeout(() => { g1_cooldown = false; for (let i = 0; i < 3; i++) document.getElementById(`g1-choice-${i}`).classList.remove('cooldown'); }, 2000); } }
+function useG1TimeStop() { if (g1_usedTimeStop || g1_cooldown) return; playClick(); g1_usedTimeStop = true; document.getElementById('g1-btn-timestop').classList.add('used'); g1_timeStopped = true; document.getElementById('g1-timer-bar').style.background = 'var(--blue)'; setTimeout(() => { g1_timeStopped = false; document.getElementById('g1-timer-bar').style.background = 'var(--green)'; }, 3000); }
+function useG1Skip() { if (g1_usedSkip || g1_queue.length <= 1 || g1_cooldown) return; playClick(); g1_usedSkip = true; document.getElementById('g1-btn-skip').classList.add('used'); g1_queue.push(g1_queue.shift()); loadG1Stage(); }
+function useG15050() { if (g1_used5050 || g1_cooldown) return; playClick(); g1_used5050 = true; document.getElementById('g1-btn-5050').classList.add('used'); const wrong = []; for (let i = 0; i < 3; i++) { if (document.getElementById(`g1-choice-${i}`).innerText !== g1_queue[0].correct) wrong.push(i); } document.getElementById(`g1-choice-${wrong[Math.floor(Math.random() * wrong.length)]}`).classList.add('hidden'); }
+function pauseG1Game() { playClick(); g1_paused = true; document.getElementById("modal-g1-pause").classList.add("show"); }
+function resumeG1Game() { playClick(); document.getElementById("modal-g1-pause").classList.remove("show"); startCountdown(() => { g1_paused = false; }); }
+function endG1Game() { clearInterval(g1_timerInterval); let grade = 'F'; let color = 'var(--red)'; let msg = 'พยายามเข้า! ลองใหม่อีกครั้ง'; if (g1_correct >= 17) { grade = 'A+'; color = 'var(--yellow)'; msg = 'ยอดเยี่ยมที่สุด! คุณคือผู้เชี่ยวชาญตารางธาตุตัวจริง'; } else if (g1_correct >= 14) { grade = 'A'; color = 'var(--blue)'; msg = 'สุดยอดมาก ความรู้แน่นปึ้ก'; } else if (g1_correct >= 11) { grade = 'B+'; color = 'var(--green)'; msg = 'ยอดเยี่ยมเลย ใกล้ระดับเซียน'; } else if (g1_correct >= 9) { grade = 'B'; color = 'var(--green-dim)'; msg = 'เก่งมาก ตอบถูกเกินครึ่ง'; } else if (g1_correct >= 6) { grade = 'C'; color = 'var(--muted)'; msg = 'ทำได้ดีพอใช้ ฝึกเพิ่มความเร็ว'; } else if (g1_correct >= 4) { grade = 'D'; color = 'orange'; msg = 'เริ่มต้นได้ดี ทบทวนอีกนิด'; } document.getElementById('g1-grade').innerText = grade; document.getElementById('g1-grade').style.color = color; document.getElementById('g1-score').innerText = `ตอบถูก ${g1_correct} / 20 ข้อ`; document.getElementById('g1-message').innerText = msg; document.getElementById('g1-message').style.color = color; switchScreen('screen-g1-result'); }
+
+/* ================= GAME 2: POTION CRAFTER ================= */
+const G2_ELEMENTS = [
+    { sym: 'H', name: 'Hydrogen', info: 'ก๊าซที่เบาที่สุด ติดไฟได้ง่าย' }, { sym: 'O', name: 'Oxygen', info: 'ช่วยให้ไฟติด สำคัญต่อการหายใจ' },
+    { sym: 'C', name: 'Carbon', info: 'องค์ประกอบหลักของสิ่งมีชีวิต' }, { sym: 'N', name: 'Nitrogen', info: 'มีมากที่สุดในบรรยากาศ (78%)' },
+    { sym: 'Na', name: 'Sodium', info: 'โลหะอ่อน ทำปฏิกิริยารุนแรงกับน้ำ' }, { sym: 'Cl', name: 'Chlorine', info: 'ก๊าซพิษสีเขียวอมเหลือง ฆ่าเชื้อได้' },
+    { sym: 'S', name: 'Sulfur', info: 'แร่สีเหลือง มีกลิ่นฉุนเฉพาะตัว' }, { sym: 'Ca', name: 'Calcium', info: 'โลหะที่พบมากในกระดูกและฟัน' }
+];
+
+const G2_RECIPES = [
+    { id: 'water', name: "น้ำ (H2O)", formula: { H: 2, O: 1 }, hint: "H 2 ส่วน, O 1 ส่วน", color: "#38bdf8", fact: "น้ำเป็นตัวทำละลายที่ดีเยี่ยมและครอบคลุม 71% ของพื้นผิวโลก", vip: false, day: 1 },
+    { id: 'salt', name: "เกลือแกง (NaCl)", formula: { Na: 1, Cl: 1 }, hint: "Na 1 ส่วน, Cl 1 ส่วน", color: "#f8fafc", fact: "เกิดจากโลหะอันตรายและก๊าซพิษ รวมกันเป็นเครื่องปรุงรสคู่ครัว!", vip: false, day: 1 },
+    { id: 'co2', name: "คาร์บอนไดออกไซด์", formula: { C: 1, O: 2 }, hint: "C 1 ส่วน, O 2 ส่วน", color: "#94a3b8", fact: "ก๊าซเรือนกระจกที่พืชใช้ในการสังเคราะห์แสงเพื่อสร้างอาหาร", vip: false, day: 1 },
+    { id: 'methane', name: "ก๊าซมีเทน (CH4)", formula: { C: 1, H: 4 }, hint: "C 1 ส่วน, H 4 ส่วน", color: "#4ade80", fact: "ก๊าซชีวภาพที่ติดไฟได้ เกิดจากการหมักหมมของอินทรียวัตถุ", vip: false, day: 1 },
+    { id: 'ammonia', name: "แอมโมเนีย (NH3)", formula: { N: 1, H: 3 }, hint: "N 1 ส่วน, H 3 ส่วน", color: "#fde047", fact: "ก๊าซกลิ่นฉุนรุนแรง นิยมใช้ทำปุ๋ยเคมีและน้ำยาล้างห้องน้ำ", vip: false, day: 2 },
+    { id: 'h2o2', name: "ไฮโดรเจนเปอร์ออกไซด์", formula: { H: 2, O: 2 }, hint: "H 2 ส่วน, O 2 ส่วน", color: "#bae6fd", fact: "น้ำยาล้างแผลที่ทำให้เกิดฟองฟู่เมื่อโดนเลือดและเนื้อเยื่อ", vip: false, day: 2 },
+    { id: 'hcl', name: "กรดไฮโดรคลอริก", formula: { H: 1, Cl: 1 }, hint: "H 1 ส่วน, Cl 1 ส่วน", color: "#fef08a", fact: "กรดเกลือที่มีความเข้มข้นสูง พบได้ในกระเพาะอาหารมนุษย์ช่วยย่อยอาหาร", vip: false, day: 2 },
+    { id: 'so2', name: "ซัลเฟอร์ไดออกไซด์", formula: { S: 1, O: 2 }, hint: "S 1 ส่วน, O 2 ส่วน", color: "#f87171", fact: "ก๊าซพิษกลิ่นฉุนจากภูเขาไฟ เป็นสาเหตุหลักของการเกิดฝนกรด", vip: false, day: 3 },
+    { id: 'h2so4', name: "กรดซัลฟิวริก (H2SO4)", formula: { H: 2, S: 1, O: 4 }, hint: "H:2, S:1, O:4", color: "#facc15", fact: "กรดกำมะถันที่มีฤทธิ์กัดกร่อนสูงมาก ใช้ในแบตเตอรี่รถยนต์", vip: true, day: 3 },
+    { id: 'caco3', name: "แคลเซียมคาร์บอเนต (CaCO3)", formula: { Ca: 1, C: 1, O: 3 }, hint: "Ca:1, C:1, O:3", color: "#e2e8f0", fact: "สารประกอบหลักในหินปูน เปลือกหอย และชอล์กเขียนกระดาน", vip: true, day: 3 }
+];
+const G2_NORM_CUSTOMERS = ['👩‍🔬', '👨‍🔬', '👦', '👧', '👨‍🌾'];
+const G2_VIP_CUSTOMERS = ['👽', '🧛‍♀️', '🧟‍♂️', '🧝‍♀️'];
+
+let g2_currentDay = 1, g2_score = 0, g2_shopStars = 5, g2_dayTimeLeft = 120, g2_isPaused = false;
+let g2_queue = [], g2_cauldron = [], g2_unlockedRecipes = new Set();
+let g2_gameLoopInterval = null, g2_spawnInterval = null;
+let g2_qteAnim, g2_qtePos = 0, g2_qteDir = 1, g2_qteTargetIdx = -1;
+
+function openG2Tutorial() { playClick(); document.getElementById("g2-tutorial-overlay").classList.add("show"); }
+function g2StartGameBtn() { playClick(); document.getElementById("g2-gameover-overlay").classList.remove("show"); startG2Game(); }
+
+function startG2Game() {
+    playClick(); document.getElementById("g2-tutorial-overlay").classList.remove("show");
+    switchScreen("screen-g2-game");
+    if (!bgmStarted && bgmPlayer.volume > 0) { bgmPlayer.play().catch(e=>{}); bgmStarted = true; }
+    
+    g2_currentDay = 1; g2_score = 0; g2_shopStars = 5; g2_unlockedRecipes.clear();
+    g2StartDay();
+}
+
+function g2StartDay() {
+    g2_isPaused = false; g2_dayTimeLeft = 120; g2_queue = []; g2ClearCauldron(false);
+    document.getElementById("g2-day-badge").innerText = `Day ${g2_currentDay}`;
+    document.getElementById("g2-score-display").innerText = g2_score;
+    document.getElementById("g2-time-display").innerText = g2_dayTimeLeft;
+    g2UpdateStarsUI(); document.getElementById("g2-queue-area").innerHTML = "";
+    g2InitShelf();
+    g2SpawnCustomer(); setTimeout(g2SpawnCustomer, 2000);
+    clearInterval(g2_gameLoopInterval); clearInterval(g2_spawnInterval);
+    g2_gameLoopInterval = setInterval(g2GameTick, 1000);
+    g2_spawnInterval = setInterval(() => { if(g2_queue.length < 3 && !g2_isPaused) g2SpawnCustomer(); }, 12000 - (g2_currentDay*1000));
+}
+
+function g2InitShelf() {
+    const grid = document.getElementById("g2-element-grid"); grid.innerHTML = "";
+    let elems = [...G2_ELEMENTS];
+    if (g2_currentDay === 1) elems = elems.filter(e => !['S', 'Ca'].includes(e.sym));
+    let shelfElems = elems.sort(() => Math.random() - 0.5);
+    
+    if (g2_currentDay >= 2 && Math.random() < 0.4) {
+        shelfElems.splice(Math.floor(Math.random() * shelfElems.length), 0, { sym: '☢️', name: 'Radioactive', info: 'สารกัมมันตรังสี ห้ามใส่หม้อเด็ดขาด!', hazard: true });
+    }
+    
+    shelfElems.forEach(el => {
+        const hazClass = el.hazard ? 'hazard' : '';
+        grid.innerHTML += `<div class="g2-element-btn ${hazClass}" onclick="g2AddElement('${el.sym}', ${el.hazard ? 'true' : 'false'})">
+            <div class="g2-el-symbol">${el.sym}</div><div class="g2-el-name">${el.name}</div><div class="g2-tooltip-text"><b>${el.name}</b><br>${el.info}</div></div>`;
+    });
+}
+
+function g2UpdateStarsUI() {
+    let starStr = ""; for(let i=0; i<5; i++) starStr += (i < g2_shopStars) ? "⭐" : "⬛";
+    document.getElementById("g2-shop-stars").innerText = starStr;
+}
+
+function g2SpawnCustomer() {
+    if(g2_queue.length >= 3) return;
+    let recipes = G2_RECIPES.filter(r => r.day <= g2_currentDay);
+    let undiscovered = recipes.filter(r => !g2_unlockedRecipes.has(r.id));
+    if(undiscovered.length > 0 && Math.random() < 0.6) recipes = undiscovered;
+    
+    const recipe = recipes[Math.floor(Math.random() * recipes.length)];
+    const isVip = recipe.vip;
+    const custEmoji = isVip ? G2_VIP_CUSTOMERS[Math.floor(Math.random() * G2_VIP_CUSTOMERS.length)] : G2_NORM_CUSTOMERS[Math.floor(Math.random() * G2_NORM_CUSTOMERS.length)];
+    
+    const customer = { id: Date.now() + Math.floor(Math.random()*1000), emoji: custEmoji, recipe: recipe, maxTime: isVip ? 35 : 45, timeLeft: isVip ? 35 : 45, isVip: isVip };
+    g2_queue.push(customer);
+    
+    const div = document.createElement("div"); div.className = `g2-customer-card ${isVip ? 'vip' : ''}`; div.id = `g2-cust-${customer.id}`;
+    div.innerHTML = `<div class="g2-customer-header"><div class="g2-cust-emoji">${customer.emoji}</div><div><p class="g2-cust-order">${customer.recipe.name}</p><p class="g2-cust-hint">${customer.recipe.hint}</p></div></div><div class="g2-patience-bg"><div class="g2-patience-bar" id="g2-bar-${customer.id}" style="width: 100%; background: var(--green);"></div></div>`;
+    document.getElementById("g2-queue-area").appendChild(div);
+}
+
+function g2GameTick() {
+    if (g2_isPaused) return;
+    g2_dayTimeLeft--; document.getElementById("g2-time-display").innerText = g2_dayTimeLeft;
+    if (g2_dayTimeLeft <= 0) { g2EndOfDay(); return; }
+
+    let lostCustomer = false;
+    for (let i = g2_queue.length - 1; i >= 0; i--) {
+        g2_queue[i].timeLeft--;
+        const c = g2_queue[i]; const bar = document.getElementById(`g2-bar-${c.id}`);
+        if (c.timeLeft <= 0) {
+            const card = document.getElementById(`g2-cust-${c.id}`); if(card) card.remove();
+            g2_queue.splice(i, 1); lostCustomer = true;
+        } else if (bar) {
+            const pct = (c.timeLeft / c.maxTime) * 100; bar.style.width = `${pct}%`;
+            if(pct < 50 && pct >= 20) bar.style.background = "var(--yellow)"; else if(pct < 20) bar.style.background = "var(--red)";
+        }
+    }
+    
+    if (lostCustomer) { g2PunishMistake(); }
+}
+
+function g2PunishMistake() {
+    playAngry(); g2_shopStars--; g2UpdateStarsUI();
+    const starEl = document.getElementById("g2-shop-stars");
+    starEl.style.transform = "scale(1.5)"; starEl.style.color = "var(--red)";
+    setTimeout(() => { starEl.style.transform = "scale(1)"; starEl.style.color = "var(--yellow)"; }, 500);
+    if (g2_shopStars <= 0) g2GameOver();
+}
+
+function g2AddElement(sym, isHazard) {
+    if (g2_isPaused || g2_cauldron.length >= 6) return;
+    if (isHazard) {
+        playExplode();
+        document.getElementById("g2-cauldron-panel").classList.add("explode");
+        setTimeout(() => document.getElementById("g2-cauldron-panel").classList.remove("explode"), 500);
+        g2_queue.forEach(c => c.timeLeft -= 10);
+        g2ClearCauldron(false); g2InitShelf(); return;
+    }
+    playAdd(); g2_cauldron.push(sym); g2RenderCauldron();
+}
+
+function g2RenderCauldron() {
+    const c = document.getElementById("g2-cauldron-contents"); c.innerHTML = "";
+    g2_cauldron.forEach(sym => c.innerHTML += `<div class="g2-added-element">${sym}</div>`);
+}
+
+function g2ClearCauldron(playSnd = true) {
+    if(g2_isPaused) return; if(playSnd) playTrash();
+    g2_cauldron = []; g2RenderCauldron();
+}
+
+function g2CheckFormula(targetObj, currentCounts) {
+    const tKeys = Object.keys(targetObj); const cKeys = Object.keys(currentCounts);
+    if (tKeys.length !== cKeys.length) return false;
+    for (let sym of tKeys) if (currentCounts[sym] !== targetObj[sym]) return false;
+    return true;
+}
+
+function g2MixPotion() {
+    if (g2_isPaused || g2_cauldron.length === 0) return;
+    let counts = {}; g2_cauldron.forEach(sym => counts[sym] = (counts[sym] || 0) + 1);
+
+    let matchedIndex = -1;
+    for(let i=0; i<g2_queue.length; i++) { if(g2CheckFormula(g2_queue[i].recipe.formula, counts)) { matchedIndex = i; break; } }
+
+    if (matchedIndex !== -1) {
+        g2ClearCauldron(false);
+        if (Math.random() < 0.3) {
+            g2StartQTE(matchedIndex);
+        } else {
+            g2FinishPotion(matchedIndex, false);
+        }
+    } else {
+        playExplode();
+        document.getElementById("g2-cauldron-panel").classList.add("explode");
+        setTimeout(() => document.getElementById("g2-cauldron-panel").classList.remove("explode"), 500);
+        
+        if(g2_queue.length > 0) {
+            const failedCust = g2_queue.shift();
+            const card = document.getElementById(`g2-cust-${failedCust.id}`);
+            if(card) card.remove();
+            g2PunishMistake();
+        }
+        g2ClearCauldron(false);
+    }
+}
+
+function g2StartQTE(custIdx) {
+    playClick(); g2_isPaused = true; g2_qteTargetIdx = custIdx;
+    document.getElementById("g2-qte-overlay").classList.add("show");
+    g2_qtePos = 0; g2_qteDir = 0.8 + (g2_currentDay * 0.1); 
+    cancelAnimationFrame(g2_qteAnim); g2LoopQTE();
+}
+function g2LoopQTE() {
+    g2_qtePos += g2_qteDir; if(g2_qtePos >= 100 || g2_qtePos <= 0) g2_qteDir *= -1;
+    document.getElementById("g2-qte-cursor").style.left = g2_qtePos + '%';
+    g2_qteAnim = requestAnimationFrame(g2LoopQTE);
+}
+function g2HitQTE() {
+    cancelAnimationFrame(g2_qteAnim); document.getElementById("g2-qte-overlay").classList.remove("show");
+    g2FinishPotion(g2_qteTargetIdx, (g2_qtePos >= 40 && g2_qtePos <= 60));
+}
+
+function g2FinishPotion(idx, isPerfect) {
+    const matchedRecipe = g2_queue[idx].recipe; const isVip = g2_queue[idx].isVip;
+    playG2Success();
+    const panel = document.getElementById("g2-cauldron-panel"); const pot = document.getElementById("g2-cauldron-pot");
+    pot.innerText = "🧪"; pot.style.textShadow = `0 0 30px ${matchedRecipe.color}`; panel.classList.add("success");
+    setTimeout(() => { panel.classList.remove("success"); pot.innerText = "🍲"; pot.style.textShadow = "none"; }, 1500);
+
+    let earned = 1; if (isPerfect) earned += 2; 
+    if (isVip) { earned += 5; g2_shopStars = Math.min(5, g2_shopStars + 1); g2UpdateStarsUI(); }
+    g2_score += earned; document.getElementById("g2-score-display").innerText = g2_score;
+
+    const card = document.getElementById(`g2-cust-${g2_queue[idx].id}`); if(card) card.remove();
+    g2_queue.splice(idx, 1);
+    g2InitShelf(); 
+
+    if (!g2_unlockedRecipes.has(matchedRecipe.id)) {
+        g2_unlockedRecipes.add(matchedRecipe.id);
+        g2ShowUnlockModal(matchedRecipe); 
+    } else {
+        g2_isPaused = false; setTimeout(() => { if(!g2_isPaused) g2SpawnCustomer(); }, 1000);
+    }
+}
+
+function g2ShowUnlockModal(recipe) {
+    g2_isPaused = true;
+    document.getElementById("g2-unlock-name").innerText = recipe.name;
+    document.getElementById("g2-unlock-formula").innerText = Object.entries(recipe.formula).map(([k,v]) => `${k}${v>1?v:''}`).join('');
+    document.getElementById("g2-unlock-fact").innerText = recipe.fact;
+    document.getElementById("g2-unlock-icon").style.textShadow = `0 0 20px ${recipe.color}`;
+    document.getElementById("g2-unlock-overlay").classList.add("show");
+}
+function g2CloseUnlockModal() { playClick(); document.getElementById("g2-unlock-overlay").classList.remove("show"); g2_isPaused = false; setTimeout(g2SpawnCustomer, 500); }
+
+function g2EndOfDay() { g2_isPaused = true; clearInterval(g2_gameLoopInterval); clearInterval(g2_spawnInterval); document.getElementById("g2-day-score").innerText = g2_score; document.getElementById("g2-end-day-overlay").classList.add("show"); }
+function g2NextDay() { playClick(); g2_currentDay++; document.getElementById("g2-end-day-overlay").classList.remove("show"); g2StartDay(); }
+function g2GameOver() { g2_isPaused = true; clearInterval(g2_gameLoopInterval); clearInterval(g2_spawnInterval); document.getElementById("g2-final-score").innerText = g2_score; document.getElementById("g2-final-day").innerText = g2_currentDay; document.getElementById("g2-gameover-overlay").classList.add("show"); }
+
+function g2OpenEncyc() {
+    playClick(); g2_isPaused = true; const grid = document.getElementById("g2-encyc-grid"); grid.innerHTML = "";
+    G2_RECIPES.forEach(r => {
+        if (g2_unlockedRecipes.has(r.id)) {
+            const f = Object.entries(r.formula).map(([k,v]) => `${k}${v>1?v:''}`).join('');
+            grid.innerHTML += `<div class="g2-encyc-card"><div class="g2-encyc-icon" style="text-shadow: 0 0 15px ${r.color};">🧪</div><b style="color:var(--blue);">${r.name}</b><small style="color:var(--red); font-weight:bold;">สูตร: ${f}</small><p style="font-size:12px; margin:5px 0 0;">${r.fact}</p></div>`;
+        } else {
+            grid.innerHTML += `<div class="g2-encyc-card locked"><div class="g2-encyc-icon">🔒</div><b style="color:var(--muted);">???</b><small style="color:var(--muted);">สูตร: ???</small></div>`;
+        }
+    });
+    document.getElementById("g2-encyc-overlay").classList.add("show");
+}
+function g2CloseEncyc() { playClick(); document.getElementById("g2-encyc-overlay").classList.remove("show"); g2_isPaused = false; }
+
+
+/* ================= GAME 3: THE GOLDEN MEDAL MYSTERY ================= */
+const g3Case = { 
+    rooms:[
+        { icon:"🍽️", name:"โต๊ะจัดเลี้ยงอาหาร", locked: true, 
+          bg:"https://images.unsplash.com/photo-1555244162-803834f70033?w=800&q=80",
+          puzzles: [
+            { q:"น้ำบริสุทธิ์มีค่า pH เท่าใด?", choices:["0", "7", "14"], ans:1 },
+            { q:"สารใดเปลี่ยนสีกระดาษลิตมัสจากน้ำเงินเป็นแดง?", choices:["น้ำส้มสายชู", "น้ำสบู่", "ผงซักฟอก"], ans:0 },
+            { q:"สารใดเป็นตัวทำละลายที่ดีที่สุด?", choices:["แอลกอฮอล์", "น้ำมัน", "น้ำ"], ans:2 }
+          ], steps: 1
+        },
+        { icon:"🏆", name:"เวทีรับรางวัล", locked: true, 
+          bg:"https://images.unsplash.com/photo-1507676184212-d0330a156f95?w=800&q=80",
+          puzzles: [
+            { q:"แสงอาทิตย์ที่เราเห็นเป็นสีขาว ประกอบด้วยกี่สีหลัก?", choices:["1 สี", "3 สี", "7 สี"], ans:2 },
+            { q:"เสียงเดินทางผ่านตัวกลางใดได้เร็วที่สุด?", choices:["อากาศ", "น้ำ", "เหล็ก"], ans:2 },
+            { q:"แหล่งพลังงานหลักของโลกคืออะไร?", choices:["ถ่านหิน", "ดวงอาทิตย์", "แกนโลก"], ans:1 }
+          ], steps: 1
+        },
+        { icon:"🎒", name:"ห้องล็อกเกอร์", locked: true, 
+          bg:"https://images.unsplash.com/photo-1553531087-b25a0b9a68ab?w=800&q=80",
+          puzzles: [
+            { q:"การเกิดสนิมของเหล็ก ต้องอาศัยสิ่งใดเป็นปัจจัยหลัก?", choices:["แสงแดดและลม", "น้ำและออกซิเจน", "ความร้อน"], ans:1 },
+            { q:"ข้อใดคือคุณสมบัติของกรด?", choices:["เปลี่ยนลิตมัสแดงเป็นน้ำเงิน", "เปลี่ยนลิตมัสน้ำเงินเป็นแดง", "ลื่นมือคล้ายสบู่"], ans:1 },
+            { q:"ส่วนประกอบใดของเซลล์ทำหน้าที่สร้างพลังงาน?", choices:["ไมโทคอนเดรีย", "คลอโรพลาสต์", "นิวเคลียส"], ans:0 },
+            { q:"แรงดึงดูดของโลกมีผลทำให้เกิดปรากฏการณ์ใด?", choices:["น้ำขึ้นน้ำลง", "ฤดูกาล", "วัตถุตกสู่พื้น"], ans:2 },
+            { q:"สถานะของสารที่มีปริมาตรคงที่แต่รูปร่างเปลี่ยนไปตามภาชนะ?", choices:["ของแข็ง", "ของเหลว", "ก๊าซ"], ans:1 }
+          ], steps: 2
+        }
+    ],
+    notes:[
+        ["ข้อมูลเหยื่อ","'นนท์' แชมป์ชีววิทยาโอลิมปิก มีประวัติแพ้อาหารทะเลรุนแรงมาก"],
+        ["ไทม์ไลน์เบื้องต้น","16:55 น. ถ่ายรูปบนเวที -> 17:00 น. เดินมากินต้มยำกุ้งที่โต๊ะ ล้มฟุบทันที"],
+        ["ข้อสังเกตทางการแพทย์","อาการหัวใจล้มเหลวเฉียบพลัน อาจมาจากภาวะแพ้อาหารขั้นวิกฤต (Anaphylaxis) หรือ สารพิษแทรกแซงการหายใจระดับเซลล์ (Cyanide) ก็เป็นได้ อาการคล้ายคลึงกันมาก"],
+        ["ตารางรายชื่อตู้เก็บของ","ตู้เบอร์ 08: ป้าเพ็ญ | ตู้เบอร์ 12: กวิน | ตู้เบอร์ 14: ภัทร"]
+    ],
+    clues:[
+        [
+            { title:"ชามต้มยำกุ้ง", type:"fake", 
+              puzzles: [
+                  { q:"หากต้องการทดสอบหาคาร์โบไฮเดรต(แป้ง) ต้องใช้สารใด?", choices:["ไอโอดีน", "ไบยูเรต", "เบเนดิกต์"], ans:0 },
+                  { q:"สารอาหารประเภทโปรตีน เมื่อย่อยแล้วจะได้อะไร?", choices:["กลูโคส", "กรดไขมัน", "กรดอะมิโน"], ans:2 },
+                  { q:"สารอาหารใดให้พลังงานมากที่สุดต่อกรัม?", choices:["โปรตีน", "ไขมัน", "คาร์โบไฮเดรต"], ans:1 }
+              ],
+              desc:"ตรวจพบโปรตีนกุ้งปนเปื้อนเล็กน้อย แต่ไม่พบสารเคมีหรือพิษชนิดอื่นเจือปน" 
+            }, 
+            { title:"เข็มฉีดยา", type:"fake", 
+              puzzles: [
+                  { q:"อวัยวะใดทำหน้าที่สูบฉีดเลือดไปเลี้ยงร่างกาย?", choices:["ปอด", "หัวใจ", "ตับ"], ans:1 },
+                  { q:"เส้นเลือดใดนำเลือดออกจากหัวใจ?", choices:["หลอดเลือดดำ", "หลอดเลือดฝอย", "หลอดเลือดแดง"], ans:2 },
+                  { q:"หน้าที่หลักของเม็ดเลือดขาวคืออะไร?", choices:["ลำเลียงก๊าซ", "ทำลายเชื้อโรค", "ช่วยให้เลือดแข็งตัว"], ans:1 }
+              ],
+              desc:"วิเคราะห์ของเหลวตกค้าง พบว่าเป็นยา Epinephrine 100% (ยาแก้แพ้ของแท้) พิสูจน์ว่าไม่ได้ถูกสลับยา" 
+            }
+        ],
+        [
+            { title:"กล้องถ่ายรูปดิจิทัล", type:"real", hasPhoto:true, 
+              puzzles: [
+                  { q:"เลนส์นูนมีคุณสมบัติอย่างไร?", choices:["กระจายแสง", "รวมแสง", "สะท้อนแสง"], ans:1 },
+                  { q:"ภาพที่เกิดจากกระจกเงาราบเป็นภาพชนิดใด?", choices:["ภาพจริง", "ภาพเสมือนหัวตั้ง", "ภาพเสมือนหัวกลับ"], ans:1 },
+                  { q:"แสงเดินทางในสุญญากาศด้วยความเร็วประมาณเท่าใด?", choices:["3x10^8 m/s", "300 m/s", "340 m/s"], ans:0 }
+              ],
+              desc:"Exif Data ระบุว่าภาพ 'กัดเหรียญทอง' ถูกถ่ายเมื่อเวลา 16:55 น." 
+            }, 
+            { title:"เหรียญทองโอลิมปิก", type:"real", 
+              puzzles: [
+                  { q:"โลหะชนิดใดเป็นตัวนำไฟฟ้าได้ดีที่สุด?", choices:["ทองแดง", "เงิน", "ทองคำ"], ans:1 },
+                  { q:"สารใดต่อไปนี้เป็นโลหะที่อยู่ในสถานะของเหลว?", choices:["คาร์บอน", "ปรอท", "ซัลเฟอร์"], ans:1 },
+                  { q:"โลหะใดที่แม่เหล็กสามารถดึงดูดได้?", choices:["เหล็ก", "อลูมิเนียม", "สังกะสี"], ans:0 }
+              ],
+              desc:"พบสารเคลือบใสบนขอบเหรียญ การวิเคราะห์สาร: ???" 
+            }
+        ],
+        [
+            { title:"กระเป๋าเป้", type:"real", 
+              puzzles: [
+                  { q:"เซลล์พืชมีส่วนประกอบใดที่เซลล์สัตว์ไม่มี?", choices:["นิวเคลียส", "ผนังเซลล์", "เยื่อหุ้มเซลล์"], ans:1 },
+                  { q:"การสังเคราะห์ด้วยแสงของพืชจะได้ก๊าซใดออกมา?", choices:["ออกซิเจน", "คาร์บอนไดออกไซด์", "ไนโตรเจน"], ans:0 },
+                  { q:"สีเขียวของใบไม้เกิดจากสารใด?", choices:["แคโรทีน", "คลอโรฟิลล์", "เมลานิน"], ans:1 }
+              ],
+              desc:"พบซุกซ่อนอยู่ในล็อกเกอร์หมายเลข 14 ภายในพบผ้าเช็ดเลนส์เปื้อนสารเคมีบางอย่างและลายนิ้วมือแฝง" 
+            }, 
+            { title:"สมุดบันทึกเคมี", type:"real", 
+              puzzles: [
+                  { q:"ก๊าซใดใช้เติมในถังดับเพลิง?", choices:["ออกซิเจน", "ไนโตรเจน", "คาร์บอนไดออกไซด์"], ans:2 },
+                  { q:"ปฏิกิริยาเคมีที่ให้ความร้อนออกมาเรียกว่าอะไร?", choices:["ดูดความร้อน", "คายความร้อน", "คงที่"], ans:1 },
+                  { q:"สัญลักษณ์ทางเคมีของธาตุโซเดียมคือข้อใด?", choices:["So", "Na", "S"], ans:1 }
+              ],
+              desc:"มีบันทึกสูตร 'โพแทสเซียมไซยาไนด์ (KCN)' และสูตรผสมสารโพลีเมอร์แบบละลายช้า ให้พิษออกฤทธิ์หลังจากสัมผัสน้ำลายใน 5 นาที" 
+            }
+        ]
+    ],
+    suspects: [
+        { 
+            icon: "🧑‍🔬", name: "ภัทร", role: "เพื่อนสนิท (ตัวแทนสำรองอันดับ 1)", 
+            questions: [
+                { q: "ตอนเกิดเหตุคุณอยู่ที่ไหน?", a: "ผมยืนถ่ายรูปให้นนท์หน้าเวทีครับ ห่างตั้ง 3 เมตร ไม่ได้เดินไปแตะโต๊ะอาหารเลย จะไปวางยาได้ไง!" },
+                { q: "คุณอิจฉานนท์ไหม?", a: "ผมเป็นเพื่อนสนิทเขานะครับ ดีใจด้วยซ้ำที่เขาได้เหรียญทอง" },
+                { q: "คุณทำอะไรกับเหรียญของนนท์?", a: "ก็แค่ช่วยเช็ดให้มันเงาๆ ก่อนถ่ายรูปไงครับ นนท์จะได้ดูดีที่สุดบนเวที" }
+            ]
+        },
+        { 
+            icon: "👩‍🍳", name: "ป้าเพ็ญ", role: "แม่ครัวโรงอาหาร", 
+            questions: [
+                { q: "ป้าแอบใส่กุ้งลงไปในชามน้องนนท์ใช่ไหม?", a: "ป้าไม่ได้ตั้งใจนะจ๊ะ! ตอนตักซุปกุ้งมันหล่นลงไป ป้าเลยรีบตักออก กลัวน้องจะแพ้" },
+                { q: "คุณแพ้อาหารทะเลไหม?", a: "ป้าไม่แพ้จ้ะ ป้าชอบกินกุ้งมากๆ ...ถามทำไมเนี่ย?" },
+                { q: "ป้าเห็นใครน่าสงสัยไหม?", a: "เห็นหนูกวินด้อมๆ มองๆ แถวโต๊ะอาหารนะจ๊ะ ท่าทางแปลกๆ" }
+            ]
+        },
+        { 
+            icon: "😏", name: "กวิน", role: "คู่แข่ง ร.ร. อื่น", 
+            questions: [
+                { q: "คุณทำอะไรที่โต๊ะอาหาร?", a: "ยอมรับก็ได้... ผมแอบเอาเกลือไปเทใส่แก้วน้ำมัน หมั่นไส้ที่มันชนะ แต่ไม่ได้ฆ่าใครนะ!" },
+                { q: "ผลการเรียนวิชาวิทย์คุณเป็นไง?", a: "ผมได้เกรด 4 ตลอด ไม่เคยตกครับ เก่งกว่าไอ้นนท์อีกถ้าวัดแค่ทฤษฎี!" }, 
+                { q: "คุณเห็นอะไรผิดปกติไหม?", a: "เห็นไอ้ภัทรเอาผ้าอะไรสักอย่างไปถูๆ เหรียญของนนท์บนเวทีครับ ทำไมต้องเช็ดขนาดนั้น?" }
+            ]
+        }
+    ],
+    killerIndex: 0 
+};
+
+let g3_exploredRooms = [];
+let g3_evidence = [];
+let g3_questionsLeft = 3;
+let g3_timerInterval = null;
+let g3_timeLeft = 1200; 
+let carouselIdx = 0;
+let g3_suspects_asked = [[false,false,false],[false,false,false],[false,false,false]];
+let pendingPuzzle = null;
+
+function promptStartG3() {
+    playClick();
+    document.getElementById("alertTitle").innerHTML = "⚠️ คำเตือน & วิธีเล่น";
+    document.getElementById("alertContent").innerHTML = `
+        <div style="text-align:left; color:var(--text); line-height: 1.6; font-size: 16px;">
+            <div style="background: rgba(251,113,133,0.2); border-left: 6px solid var(--red); padding: 12px; margin-bottom: 20px; border-radius:4px;">
+                <span style="color:var(--text); font-size: 15px; font-weight:normal;">คำเตือน: เกมนี้ทำขึ้นมาเพื่อความบันเทิง ไม่ได้มีเจตนาจะชี้แนะแนวทางใดๆทั้งสิ้น ไม่ควรลอกเลียนแบบพฤติกรรมในเกม</span>
+            </div>
+
+            <p style="color:var(--blue); margin-top:0; font-weight:900;">🎯 สิ่งที่ต้องทำ:</p>
+            <p style="margin-top:5px; font-weight:600;">หาสาเหตุที่ทำให้นักเรียนคนนั้นตาย สอบปากคำ และสรุปตัวคนร้ายให้ถูกต้องภายในเวลา 20 นาที</p>
+            
+            <p style="color:var(--blue); margin-top:15px; font-weight:900;">🕹️ วิธีเล่น:</p>
+            <ul style="padding-left:20px; margin-top:5px; font-weight:600;">
+                <li><b>สำรวจ:</b> ส่องไฟฉายหาหลักฐาน (ตอบคำถามวิทยาศาสตร์เพื่อปลดล็อก หากตอบผิดคำถามอาจเปลี่ยนไป!)</li>
+                <li><b>สอบปากคำ:</b> วิเคราะห์คำให้การ ระวังคำถามหลอก! (เลือกถามได้แค่ <b style="color:var(--red);">3 คำถาม</b> ทั้งเกม!)</li>
+            </ul>
+        </div>
+        <div style="display:flex; justify-content:center; gap: 15px; margin-top: 20px;">
+            <button class="btn-dark" style="font-size: 18px; padding: 10px 0; width: 100%;" onclick="closeModalAlert()">ปิดหน้าต่าง</button>
+            <button class="btn-primary" style="font-size: 18px; padding: 10px 0; width: 100%;" onclick="confirmStartG3()">Sure!</button>
+        </div>
+    `;
+    document.getElementById("modal-alert").classList.add("show");
+}
+
+function confirmStartG3() { playClick(); document.getElementById("modal-alert").classList.remove("show"); startG3Game(); }
+
+function startG3Game() {
+    g3_exploredRooms = []; g3_evidence = []; g3_questionsLeft = 3; g3_timeLeft = 1200; carouselIdx = 0;
+    g3_suspects_asked = [[false,false,false],[false,false,false],[false,false,false]];
+    g3Case.rooms.forEach(r => { r.locked = true; r.currentStep = 0; });
+
+    switchScreen('screen-g3-game');
+    openTab('notes', document.querySelectorAll('.tab')[0]); 
+
+    renderG3Map(); renderG3Notes(); renderG3Evidence(); renderG3Suspects(); updateCarouselUI(); updateQCounter();
+    
+    if (!bgmStarted && bgmPlayer.volume > 0) {
+        bgmPlayer.play().catch(e => {}); bgmStarted = true;
+    }
+
+    clearInterval(g3_timerInterval);
+    g3_timerInterval = setInterval(() => {
+        g3_timeLeft--;
+        if (g3_timeLeft <= 0) {
+            clearInterval(g3_timerInterval);
+            document.getElementById("alertTitle").innerHTML = "⏰ หมดเวลา";
+            document.getElementById("alertContent").innerHTML = `
+                <div class='answer-box' style='color:var(--red); text-align:center;'>คุณใช้เวลาสืบสวนนานเกินไป ฆาตกรหลบหนีไปได้!</div>
+                <button class="btn-dark" style="width: 100%; font-size:18px; margin-top:15px;" onclick="closeModalAlert('modal-alert'); goToMenuDirectly();">กลับเมนู</button>
+            `;
+            document.getElementById("modal-alert").classList.add("show");
+        }
+        const m = Math.floor(g3_timeLeft / 60); const s = g3_timeLeft % 60;
+        document.getElementById("g3_timer").textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }, 1000);
+}
+
+function renderG3Map() {
+    const map = document.getElementById("roomMap"); map.innerHTML = "";
+    g3Case.rooms.forEach((r, idx) => {
+        let lockHTML = r.locked ? `<div style="position:absolute; top:5px; right:10px; font-size:20px;">🔒</div>` : "";
+        map.innerHTML += `<div class="room" id="room-${idx}" onclick="openG3Room(${idx})">
+            ${lockHTML}
+            <div class="room-icon">${r.icon}</div><b style="font-size:18px;">${r.name}</b></div>`;
+    });
+}
+
+function openG3Room(idx) {
+    playClick();
+    const room = g3Case.rooms[idx];
+    
+    if (room.locked) {
+        let p = getShuffledPuzzle(room.puzzles);
+        pendingPuzzle = { type: 'room', rIdx: idx, step: room.currentStep, puzzle: p };
+        let stepText = room.steps > 1 ? ` (ด่าน ${room.currentStep + 1}/${room.steps})` : "";
+        showPuzzleModal(p.q, p.choices, `ปลดล็อกสถานที่${stepText}`);
+        return;
+    }
+
+    if (!g3_exploredRooms.includes(idx)) { 
+        g3_exploredRooms.push(idx); document.getElementById(`room-${idx}`).classList.add("explored"); updateProgressUI(); 
+    }
+    
+    let hotspots = "";
+    const dynamicPositions = [ [`${15 + Math.random() * 70}%`, `${15 + Math.random() * 70}%`], [`${15 + Math.random() * 70}%`, `${15 + Math.random() * 70}%`] ];
+    g3Case.clues[idx].forEach((clue, i) => {
+        const key = idx + "-" + i; const found = g3_evidence.some(e => e.key === key);
+        hotspots += `<div class="hotspot ${found?"found":""}" style="left:${dynamicPositions[i][0]}; top:${dynamicPositions[i][1]};" onclick="inspectG3Clue(${idx},${i}, event)">${found?"✓":""}</div>`;
+    });
+
+    document.getElementById("alertTitle").innerHTML = `สำรวจ: ${room.name}`;
+    document.getElementById("alertContent").innerHTML = `
+        <div class="scene-wrapper">
+            <div class="room-scene" id="magnifier-scene" style="--bg-img: url('${room.bg}');">
+                ${hotspots}
+            </div>
+            <div class="scene-label">เลื่อนส่องไฟฉายหาหลักฐานเรืองแสง (อาจต้องตอบคำถามเพื่อตรวจสอบ)</div>
+        </div>
+        <button class="btn-dark" style="width: 100%; font-size:18px; margin-top:15px;" onclick="closeModalAlert()">ปิดหน้าต่าง</button>
+    `;
+    document.getElementById("modal-alert").classList.add("show");
+
+    setTimeout(() => {
+        const scene = document.getElementById('magnifier-scene'); if(!scene) return;
+        const moveHandler = (e) => {
+            const rect = scene.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX; const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            scene.style.setProperty('--x', (clientX - rect.left) + 'px'); scene.style.setProperty('--y', (clientY - rect.top) + 'px');
+        };
+        scene.addEventListener('mousemove', moveHandler); scene.addEventListener('touchmove', (e) => { e.preventDefault(); moveHandler(e); }, {passive:false});
+    }, 100);
+}
+
+function showPuzzleModal(q, choices, titleStr) {
+    let btns = "";
+    choices.forEach((c, i) => { btns += `<button class="puzzle-choice" onclick="submitPuzzle(${i})">${c}</button>`; });
+    document.getElementById("alertTitle").innerHTML = `💡 ${titleStr}`;
+    document.getElementById("alertContent").innerHTML = `
+        <div style="color:var(--text); font-weight:bold; font-size:16px; margin-bottom:15px; text-align:center;">ตอบคำถามวิทยาศาสตร์ให้ถูกเพื่อดำเนินการต่อ!</div>
+        <div class="answer-box" style="text-align:center;"><p>${q}</p><div class="puzzle-choices">${btns}</div></div>
+        <button class="btn-dark" style="width: 100%; font-size:18px; margin-top:15px;" onclick="closeModalAlert()">ย้อนกลับ</button>
+    `;
+    document.getElementById("modal-alert").classList.add("show");
+}
+
+function submitPuzzle(ansIdx) {
+    if (!pendingPuzzle) return;
+    const p = pendingPuzzle.puzzle;
+    if (ansIdx === p.ans) {
+        playSuccess();
+        if (pendingPuzzle.type === 'room') {
+            const rIdx = pendingPuzzle.rIdx; const room = g3Case.rooms[rIdx];
+            if (pendingPuzzle.step < room.steps - 1) {
+                room.currentStep++; let np = getShuffledPuzzle(room.puzzles);
+                pendingPuzzle = { type: 'room', rIdx: rIdx, step: room.currentStep, puzzle: np };
+                showPuzzleModal(np.q, np.choices, `ปลดล็อกสถานที่ (ด่าน ${room.currentStep + 1}/${room.steps})`);
+            } else {
+                room.locked = false; renderG3Map();
+                document.getElementById("alertTitle").innerHTML = "🔓 ปลดล็อกสำเร็จ!";
+                document.getElementById("alertContent").innerHTML = `
+                    <div class="answer-box" style="color:var(--green); text-align:center;">เก่งมาก! ตอบถูกครบแล้ว</div>
+                    <button class="btn-primary" style="margin-top:15px; width:100%;" onclick="openG3Room(${rIdx})">เข้าไปสำรวจ</button>
+                `;
+            }
+        } else if (pendingPuzzle.type === 'clue') {
+            const { rIdx, cIdx } = pendingPuzzle; const key = rIdx + "-" + cIdx;
+            g3_evidence.push({ key: key, title: g3Case.clues[rIdx][cIdx].title, desc: g3Case.clues[rIdx][cIdx].desc, type: g3Case.clues[rIdx][cIdx].type });
+            renderG3Evidence(); updateProgressUI();
+            const hotspots = document.querySelectorAll('.hotspot');
+            if (hotspots[cIdx]) { hotspots[cIdx].classList.add("found"); hotspots[cIdx].innerHTML = "✓"; }
+            showFoundClue(rIdx, cIdx);
+        }
+    } else {
+        playFail();
+        document.getElementById("alertTitle").innerHTML = "❌ ผิดพลาด";
+        document.getElementById("alertContent").innerHTML = `
+            <div class="answer-box" style="color:var(--red); text-align:center;">คำตอบยังไม่ถูกต้อง รหัสอาจเปลี่ยนไปแล้ว ลองเข้ามาปลดล็อกใหม่นะ...</div>
+            <button class="btn-dark" style="width: 100%; font-size:18px; margin-top:15px;" onclick="closeModalAlert()">ย้อนกลับ</button>
+        `;
+    }
+}
+
+function showFoundClue(rIdx, cIdx) {
+    const clue = g3Case.clues[rIdx][cIdx];
+    document.getElementById("alertTitle").innerHTML = `🔍 ค้นพบเบาะแส: ${clue.title}`;
+    let btnStr = clue.hasPhoto ? `<button class="btn-blue" style="width:100%; margin-top:10px;" onclick="showPhoto()">📷 ดูรูปภาพ</button>` : "";
+    document.getElementById("alertContent").innerHTML = `
+        <div class="answer-box" style="font-size:18px; color: var(--blue); border: 2px solid var(--blue); background: var(--panel2);">
+            ${clue.desc}
+        </div>
+        <br><p style="text-align:center; font-weight:bold; color:var(--green);">เก็บเข้าแฟ้มหลักฐานเรียบร้อยแล้ว!</p>
+        ${btnStr}
+        <button class="btn-dark" style="width:100%; margin-top:10px;" onclick="openG3Room(${rIdx})">◀ กลับไปสำรวจห้องต่อ</button>
+    `;
+    document.getElementById("modal-alert").classList.add("show");
+}
+
+function inspectG3Clue(rIdx, cIdx, event) {
+    if(event) event.stopPropagation();
+    const clue = g3Case.clues[rIdx][cIdx]; const key = rIdx + "-" + cIdx;
+    const alreadyFound = g3_evidence.some(e => e.key === key);
+    if (alreadyFound) { playClick(); return; }
+
+    if (clue.puzzles && clue.puzzles.length > 0) {
+        playClick(); let p = getShuffledPuzzle(clue.puzzles);
+        pendingPuzzle = { type: 'clue', rIdx: rIdx, cIdx: cIdx, puzzle: p };
+        showPuzzleModal(p.q, p.choices, `วิเคราะห์: ${clue.title}`);
+    } else {
+        playFound(); g3_evidence.push({ key: key, title: clue.title, desc: clue.desc, type: clue.type });
+        renderG3Evidence(); updateProgressUI(); showFoundClue(rIdx, cIdx);
+    }
+}
+
+function showPhoto() { playClick(); document.getElementById("modal-photo").classList.add("show"); }
+
+function updateProgressUI() {
+    const totalRooms = g3Case.rooms.length;
+    document.getElementById("progress").style.width = (g3_exploredRooms.length / totalRooms * 100) + "%";
+    document.getElementById("progressText").textContent = `สำรวจแล้ว ${g3_exploredRooms.length} / ${totalRooms} ห้อง`;
+    document.getElementById("evidenceCount").textContent = `รวบรวมหลักฐานได้ ${g3_evidence.length} ชิ้น`;
+    document.getElementById("evidenceTabCount").textContent = g3_evidence.length;
+}
+
+function renderG3Notes() {
+    const doc = document.getElementById("noteDocument"); doc.innerHTML = "";
+    g3Case.notes.forEach((n, i) => doc.innerHTML += `<div class="note-section"><h3>📌 ${n[0]}</h3><p>${n[1]}</p></div>`);
+}
+
+function renderG3Evidence() {
+    const grid = document.getElementById("evidenceGrid"); grid.innerHTML = "";
+    if (g3_evidence.length === 0) { grid.innerHTML = `<p style="color:var(--muted); font-weight:bold; font-size:18px;">ยังไม่พบหลักฐาน ส่องไฟฉายและตอบคำถามเพื่อเก็บหลักฐาน</p>`; return; }
+    g3_evidence.forEach(e => {
+        let btnStr = (e.title === "กล้องถ่ายรูปดิจิทัล") ? `<button class="btn-blue" style="margin-top:10px; width:100%;" onclick="showPhoto()">📷 ดูรูปภาพ</button>` : "";
+        grid.innerHTML += `<div class="evidence"><h3 style="color:var(--blue);">${e.title}</h3><p style="font-weight:600; font-size:15px; color:var(--text);">${e.desc}</p>${btnStr}</div>`;
+    });
+}
+
+function renderG3Suspects() {
+    const grid = document.getElementById("suspectGrid"); grid.innerHTML = "";
+    g3Case.suspects.forEach((s, idx) => {
+        grid.innerHTML += `<div class="suspect-card"><div class="suspect-face">${s.icon}</div><h3 style="color:var(--green); margin-bottom:5px; font-weight:900; font-size:22px;">${s.name}</h3><p style="color:var(--muted); font-size:14px; margin-top:0; font-weight:bold;">${s.role}</p><button class="btn-dark" style="width:100%; margin-top:10px; font-size:16px;" onclick="interrogate(${idx})">🗣️ สอบถาม</button></div>`;
+    });
+}
+
+function updateQCounter() {
+    const el = document.getElementById("q-counter"); el.innerText = `เหลือโอกาสถาม: ${g3_questionsLeft} ครั้ง`;
+    if (g3_questionsLeft === 0) el.style.background = "var(--line)";
+}
+
+function interrogate(idx) {
+    playClick(); const suspect = g3Case.suspects[idx]; let btnHTML = "";
+    suspect.questions.forEach((q, qIdx) => {
+        const asked = g3_suspects_asked[idx][qIdx]; const disabled = asked || (g3_questionsLeft <= 0 && !asked);
+        const style = asked ? "background:var(--blue); color:#000;" : "";
+        btnHTML += `<button class="q-btn" ${disabled ? "disabled" : ""} style="${style}" onclick="askSuspect(${idx}, ${qIdx})">❓ ${q.q}</button>`;
+    });
+
+    document.getElementById("alertTitle").innerHTML = `สอบปากคำ: ${suspect.name}`;
+    document.getElementById("alertContent").innerHTML = `
+        <p style="color:var(--text); text-align:center; font-weight:bold; font-size:14px;">เลือกคำถาม (หักโควต้า 1 ครั้งต่อ 1 คำถาม)</p>
+        <div style="display:flex; flex-direction:column; gap:10px;">${btnHTML}</div>
+        <div id="answerArea"></div>
+        <button class="btn-dark" style="width: 100%; font-size:18px; margin-top:15px;" onclick="closeModalAlert()">ปิดหน้าต่าง</button>
+    `;
+    document.getElementById("modal-alert").classList.add("show");
+}
+
+function askSuspect(sIdx, qIdx) {
+    if (g3_questionsLeft <= 0 && !g3_suspects_asked[sIdx][qIdx]) return;
+    if (!g3_suspects_asked[sIdx][qIdx]) { g3_questionsLeft--; updateQCounter(); playFound(); g3_suspects_asked[sIdx][qIdx] = true; } else { playClick(); }
+    
+    const ans = g3Case.suspects[sIdx].questions[qIdx].a;
+    document.getElementById("answerArea").innerHTML = `<div class="answer-box" style="font-size: 18px; font-weight: 700; color:var(--green); text-align:center;">"${ans}"</div>`;
+    
+    if(g3_questionsLeft <= 0) {
+        document.getElementById("alertContent").querySelectorAll('.q-btn').forEach((btn) => { if(!btn.style.background.includes('var(--blue)')) btn.disabled = true; });
+    } else {
+        document.getElementById("alertContent").querySelectorAll('.q-btn')[qIdx].style.background = "var(--blue)";
+        document.getElementById("alertContent").querySelectorAll('.q-btn')[qIdx].style.color = "#000";
+    }
+}
+
+function updateCarouselUI() {
+    const s = g3Case.suspects[carouselIdx];
+    document.getElementById('c-face').innerText = s.icon; document.getElementById('c-name').innerText = s.name; document.getElementById('c-role').innerText = s.role;
+}
+function prevSuspect() { playClick(); carouselIdx = (carouselIdx - 1 + 3) % 3; updateCarouselUI(); }
+function nextSuspect() { playClick(); carouselIdx = (carouselIdx + 1) % 3; updateCarouselUI(); }
+
+function accuse() {
+    const realsCount = g3_evidence.filter(e => e.type === "real").length;
+    if (g3_evidence.length < 3) { 
+        document.getElementById("alertTitle").innerHTML = "หลักฐานไม่เพียงพอ!";
+        document.getElementById("alertContent").innerHTML = `
+            <div class='answer-box' style='text-align:center;'>คุณยังสำรวจหลักฐานไม่ครบ<br>กลับไปไขพัซเซิลและส่องไฟฉายค้นหาให้ทั่วก่อน!</div>
+            <button class="btn-dark" style="width: 100%; font-size:18px; margin-top:15px;" onclick="closeModalAlert()">ย้อนกลับ</button>
+        `;
+        document.getElementById("modal-alert").classList.add("show"); return; 
+    }
+    
+    clearInterval(g3_timerInterval);
+    const chosenSuspect = g3Case.suspects[carouselIdx]; const isCorrect = (carouselIdx === g3Case.killerIndex);
+    const score = Math.max(0, (isCorrect ? 500 : 0) + (realsCount * 50) + Math.floor(g3_timeLeft / 2));
+    
+    let msg = "";
+    if (isCorrect) {
+        playSuccess();
+        msg = `<h3 style="color:var(--green); font-size:28px; font-weight:900;">🎉 ถูกต้อง! ฟันธงแม่นยำ!</h3><p style="font-size:18px; color:var(--text); font-weight:bold;">ไทม์ไลน์และหลักฐานวิทยาศาสตร์ชี้ชัด! <b>${chosenSuspect.name}</b> ยอมจำนนต่อข้อกล่าวหา!</p>`;
+    } else {
+        playFail();
+        msg = `<h3 style="color:var(--red); font-size:28px; font-weight:900;">❌ จับผิดคน!</h3><p style="font-size:18px; color:var(--text); font-weight:bold;"><b>${chosenSuspect.name}</b> ปฏิเสธเสียงแข็ง! หลักฐานชี้ไปผิดคน ทำให้คนร้ายตัวจริงหลบหนีไปได้!</p>`;
+    }
+
+    document.getElementById("alertTitle").innerHTML = "ปิดแฟ้มคดี";
+    document.getElementById("alertContent").innerHTML = `
+        <div style="font-size:80px; text-align:center; color:var(--blue); font-weight:900; text-shadow:4px 4px 0px rgba(0,0,0,0.5); line-height:1;">${score}</div>
+        <div style="text-align:center; font-size:20px; color:var(--muted); font-weight:bold; margin-bottom:10px;">คะแนน</div>
+        <div style="text-align:center; margin-top:20px;">${msg}</div>
+        <button class="btn-primary" style="width:100%; margin-top:30px; font-size: 20px;" onclick="closeModalAlert(); goToMenuDirectly();">กลับสู่หน้าหลัก</button>
+    `;
+    document.getElementById("modal-alert").classList.add("show");
+}
+
+function openTab(name, btn) {
+    document.querySelectorAll(".tab-page").forEach(x => x.classList.remove("active"));
+    document.getElementById(name).classList.add("active");
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+}
+</script>
+</body>
+</html>
